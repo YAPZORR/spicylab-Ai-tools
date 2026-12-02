@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spicylab API UI/UX fixes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design review board, clinical notes beside faithful screen replicas
+   IDEA: a printed before/after markup sheet, red pins on problems, green pins on fixes
+   PICTURE: paired browser frames of every Spicylab API screen that needs work
+   COLOUR and TYPE: the site's own wine-black and pink; Bodoni Moda titles, Jost notes, Inter inside console mocks
+   LAYOUT: one band per screen, Now beside Fixed, numbered notes underneath */
+:root{color-scheme:dark;--bg:#0d0a0e;--pan:#161118;--ink:#f5eef4;--mut:#a89fab;--line:#2c2430;--bad:#ff5468;--good:#3fd69a;--pink:#ec4899}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+a{color:#f9a8d4}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1922px;margin:0 auto}
+.top{background:radial-gradient(1200px 500px at 85% -10%,#4a1030 0%,transparent 60%),var(--bg);border-bottom:1px solid var(--line)}
+.kick{font-size:14px;color:var(--mut);margin:0 0 10px}
+h1{font:500 clamp(34px,4.4vw,52px)/1.05 'Bodoni Moda',serif;margin:0 0 16px;text-wrap:balance;max-width:20ch}
+.lede{max-width:72ch;color:#d9cfd8;margin:0 0 22px}
+.toprow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.facts{display:flex;gap:28px;margin:0 0 18px}
+.facts b{display:block;font:500 44px/1 'Bodoni Moda',serif;color:#f9a8d4}
+.facts span{font-size:14px;color:var(--mut)}
+.fine{font-size:14px;color:var(--mut);max-width:72ch;margin:0}
+.first{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.first h3{font:500 22px/1.2 'Bodoni Moda',serif;margin:0 0 10px}
+.first ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.first li::marker{color:var(--bad);font-weight:600}
+.pinx{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bad);color:#fff;font:700 10px/1 Inter,sans-serif;vertical-align:2px}
+.pinx.g{background:var(--good);color:#06281a}
+nav.scroll{position:sticky;top:0;z-index:50;display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);background:rgba(13,10,14,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;font-size:14px;text-decoration:none;color:#e9dfe8;padding:6px 12px;border:1px solid var(--line);border-radius:999px}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--pink);outline:none}
+.sz{margin-left:auto;display:flex;gap:4px;flex:none;padding-left:14px}.sz button{font:500 13px Jost,sans-serif;color:#e9dfe8;background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}.sz button.on{background:#3a1428;border-color:var(--pink);color:#fff}.sz button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+nav.scroll .grp{flex:none;font-size:12px;color:var(--mut);align-self:center;padding:0 4px 0 10px}
+html{scroll-padding-top:64px}
+.sec{border-bottom:1px solid var(--line)}
+.sh{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:18px}
+.crumb{font:500 13px/1.3 'JetBrains Mono',monospace;color:var(--mut);margin:0 0 6px}
+h2{font:500 clamp(28px,3vw,36px)/1.08 'Bodoni Moda',serif;margin:0 0 6px}
+.sh p.sum{margin:0;color:#d9cfd8;max-width:80ch}
+.cnt{flex:none;text-align:right;font-size:14px;color:var(--mut)}
+.cnt b{display:block;font:500 34px/1 'Bodoni Moda',serif;color:var(--bad)}
+.pair,.notes{display:contents}
+.sec>.wrap{display:flex;flex-direction:column;gap:14px}.sec .sh{order:0;margin-bottom:6px}.pair>.side:first-child{order:1}.notes>.bad{order:2}.pair>.side+.side{order:3;margin-top:30px}.notes>.good{order:4}
+.side{margin:0}
+.cap{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:8px;color:var(--mut)}
+.cap b{font:600 12px/1 Inter,sans-serif;padding:5px 10px;border-radius:999px}
+.cap.bad b{background:rgba(255,84,104,.14);color:#ff8a97;border:1px solid rgba(255,84,104,.4)}
+.cap.good b{background:rgba(63,214,154,.12);color:#6ee7b7;border:1px solid rgba(63,214,154,.4)}
+.frame{border:1px solid #2f2833;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.chrome{display:flex;align-items:center;gap:10px;height:30px;padding:0 12px;background:#1c1820;border-bottom:1px solid #2a2430;font:500 11px/1 'JetBrains Mono',monospace;color:#b9b0bc}
+.dots{display:flex;gap:5px}.dots i{width:8px;height:8px;border-radius:50%;background:#3a333f}
+.url{background:#0f0c12;border-radius:6px;padding:5px 10px;flex:1;max-width:460px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tabt{position:relative;background:#0f0c12;border:1px solid #2a2430;border-bottom:0;border-radius:6px 6px 0 0;padding:5px 10px;margin-left:auto;font-family:Inter,sans-serif}
+.vp{overflow-x:auto}
+.scr{width:1536px;font:12px/1.45 Inter,system-ui,sans-serif;color:#e6e7f2}
+
+.nl{margin:0;padding:16px 18px;background:var(--pan);border:1px solid var(--line);border-radius:14px;font-size:15.5px;line-height:1.5}.nl ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:9px 40px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.nl h4{margin:0 0 2px;font:600 13px/1 Inter,sans-serif;color:var(--mut)}
+.nl li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.nl .n{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 10.5px/1 Inter,sans-serif;font-style:normal;margin-top:2px}
+.nl.bad .n{background:var(--bad);color:#fff}.nl.good .n{background:var(--good);color:#06281a}
+@media(max-width:900px){.nl ol{grid-template-columns:minmax(0,1fr)!important}}@media(max-width:1180px){.toprow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sh{flex-direction:column;align-items:start}.cnt{text-align:left}.facts b{font-size:36px}}
+/* pins + outlines (annotation layer) */
+.rel{position:relative}
+.pin{position:absolute;top:-10px;right:-13px;z-index:6;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--bad);color:#fff;font:700 10px/1 Inter,sans-serif;font-style:normal;border:2px solid #0d0a0e;box-shadow:0 0 0 3px rgba(255,84,104,.25)}
+.pin.g{background:var(--good);color:#06281a;box-shadow:0 0 0 3px rgba(63,214,154,.25)}
+.pin.l{right:auto;left:-13px}
+.chip,.btn,.bpk,.bol,.tag,.pill,.seg,.b18,.balp,.av{flex:none}
+.xo{outline:1.5px dashed var(--bad);outline-offset:3px;border-radius:6px}
+.ok{outline:1.5px dashed var(--good);outline-offset:3px;border-radius:6px}
+.ann{display:inline-block;font:600 11.5px/1.35 Inter,sans-serif;color:#ffb3bc;background:rgba(255,84,104,.12);border:1.5px dashed var(--bad);border-radius:8px;padding:6px 10px}
+/* shared mock utilities */
+.row{display:flex;align-items:center;gap:8px}.sp{justify-content:space-between}.wr{flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:8px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mt{margin-top:10px}.mt2{margin-top:16px}
+.mut{color:#8b8fa8}.sm{font-size:11.5px}.xs{font-size:10.5px}.b{font-weight:600}
+.mono{font-family:'JetBrains Mono',monospace}
+.lnk{color:#e879f9}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:12px;height:12px}.ic.l{width:20px;height:20px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;border:1px solid #2c2f48;font-size:11.5px;font-weight:500;white-space:nowrap;color:#e6e7f2;background:#0c0e20}
+.btn.pri{background:linear-gradient(90deg,#9333ea,#d946ef);border:0;color:#fff}
+.btn.lg{height:34px;padding:0 16px;font-size:12.5px}
+.btn.wide{width:100%;justify-content:space-between;height:30px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;border:1px solid #2c2f48;font-size:11px;white-space:nowrap}
+.chip.on{background:#2a1f4a;border-color:#4c3a86;color:#e9d5ff}
+.chip i{font-style:normal;background:#1d2036;border-radius:999px;padding:1px 6px;font-size:10px}
+.seg{display:inline-flex;background:#0c0e20;border:1px solid #23263d;border-radius:999px;padding:2px}
+.seg span{padding:4px 10px;border-radius:999px;font-size:11px;color:#9a9eb8;white-space:nowrap}
+.seg span.on{background:#1f1b3d;color:#fff}
+.inp{height:28px;border:1px solid #23263d;border-radius:999px;padding:0 12px;display:flex;align-items:center;gap:6px;color:#80849e;font-size:11.5px;background:#0a0c1c;white-space:nowrap;overflow:hidden}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}.dot.gr{background:#34d399}
+/* console */
+.cs{display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto 1fr;background:#04060f;min-height:680px}
+.cs.only{display:block;min-height:0}
+.ctop{grid-column:1/-1;display:flex;align-items:center;gap:14px;height:42px;padding:0 14px;border-bottom:1px solid #12152a}
+.lgw{display:flex;align-items:center;gap:7px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.lgm{width:18px;height:18px;border-radius:6px;background:linear-gradient(135deg,#f472b6,#be185d);display:grid;place-items:center;font:700 11px/1 'Bodoni Moda',serif;color:#fff}
+.cl{display:flex;gap:10px;margin-left:auto;color:#a5a8bf;font-size:11px;white-space:nowrap}.cl span,.mnav .ml span{flex:none}
+.srch{width:120px;flex:none;height:26px;border:1px solid #23263d;border-radius:999px;display:flex;align-items:center;gap:6px;padding:0 10px;color:#8b8fa8;font-size:11px}
+.srch kbd{margin-left:auto;font:10px Inter;background:#1a1d33;border-radius:4px;padding:1px 4px}
+.av{width:22px;height:22px;border-radius:50%;background:#8b5cf6;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex:none}
+.csb{padding:12px 8px;font-size:11.5px;display:flex;flex-direction:column;gap:2px}
+.csb .gl{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#6b6f88;padding:10px 8px 4px}
+.csb .it{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;color:#c9cbdc}
+.csb .it.on{background:#1b1838;color:#f0abfc}
+.cm.chatw>*{width:100%;max-width:940px;align-self:center}
+.cm{background:#070915;margin:8px 8px 8px 0;border:1px solid #11142a;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.ct1{font-size:16px;font-weight:700;color:#fff}
+.ct2{font-size:13px;font-weight:600;color:#fff}
+.cc{background:#0b0d1f;border:1px solid #23263d;border-radius:14px}
+.pad{padding:12px 14px}
+.tile{border:1px solid #262a44;border-radius:12px;padding:10px 12px;background:#0a0c1c;display:flex;flex-direction:column;gap:4px}
+.big{font:600 21px/1.2 'JetBrains Mono',monospace;color:#fff}
+.huge{font:600 32px/1.15 'JetBrains Mono',monospace;color:#fff}
+.spark{height:3px;border-radius:3px;margin-top:12px;background:linear-gradient(90deg,#c026d3,#a855f7)}
+.ib{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#1e1838;color:#e879f9}
+.ovu{display:grid;grid-template-columns:minmax(0,1fr) 320px;overflow:visible}
+.ovl{padding:12px 14px}
+.bal{border-left:1px solid #1f2238;padding:12px;background:linear-gradient(160deg,#0d1526,#0a0f1e);border-radius:0 14px 14px 0;display:flex;flex-direction:column;gap:8px}
+.mini{background:#0b1222;border-radius:10px;padding:7px 8px;display:flex;flex-direction:column;gap:2px}
+.pnl{border:1px solid #23263d;border-radius:14px;background:#0b0d1f;display:flex;flex-direction:column}
+.pnl .pnh{padding:10px 12px;border-bottom:1px solid #1b1e33}
+.pnl .pe{height:230px;display:grid;place-items:center;color:#9a9eb8;font-size:11.5px}
+.balx{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:linear-gradient(120deg,#160f2e,#0b0d1f 60%)}
+.nx .r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #1b1e33}
+.nx .r:first-of-type{border-top:0}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.strip>div{padding:10px;border-left:1px solid #1b1e33;display:flex;flex-direction:column;gap:4px}
+.strip>div:first-child{border-left:0}
+.c7{font-size:9.5px;letter-spacing:.05em;color:#a5a8bf;white-space:nowrap}
+.chart{padding:10px 14px}
+.gl2{display:flex;align-items:center;gap:10px;height:44px}.gl2 span{width:22px;text-align:right;color:#6b6f88;font-size:10px}.gl2 i{flex:1;height:1px;background:#1f2238}
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:64px 12px;text-align:center}
+.eic{width:34px;height:34px;border-radius:50%;background:#16183a;display:grid;place-items:center;color:#c4b5fd}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{text-align:left;font-weight:600;color:#fff;padding:9px 8px;border-bottom:1px solid #1b1e33;white-space:nowrap}
+.tbl td{padding:10px 8px;border-bottom:1px solid #141729;white-space:nowrap;color:#d6d8e6}
+.tbl tr.dim td{color:#7d8199}
+.tbl.aud{min-width:1460px}
+.tw{border:1px solid #1d2036;border-radius:12px;overflow:hidden}
+.hsb{height:10px;padding:3px 6px}.hsb i:not(.pin){display:block;height:4px;width:72%;background:#3a3d57;border-radius:4px}
+.sw{width:26px;height:15px;border-radius:999px;background:#2b2e45;position:relative;display:inline-block;vertical-align:middle}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#8b8fa8}
+.sw.on{background:#a21caf}.sw.on::after{left:13px;background:#fff}
+.pill{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid #3d3a66;color:#c4b5fd;font-size:10.5px}
+.okc{color:#34d399}.bdc{color:#f87171}.amb{color:#fbbf24}
+.errraw{background:#0b0d1f;border:1px solid #23263d;border-radius:14px;padding:12px 14px;font:10.5px/1.6 'JetBrains Mono',monospace;color:#fb7185;word-break:break-all}
+.errc{border:1px solid #5b2333;background:#1a0b14;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.prog{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.bar{height:4px;background:#1f2238;border-radius:4px;overflow:hidden;flex:1}.bar i{display:block;height:100%;width:38%;background:linear-gradient(90deg,#9333ea,#d946ef)}
+.drop{border:1.5px dashed #3a3d57;border-radius:12px;padding:12px;display:flex;align-items:center;gap:8px;color:#a5a8bf}
+.ta{border:1px solid #23263d;border-radius:12px;padding:10px 12px;color:#80849e;min-height:56px;background:#0a0c1c}
+.blank{min-height:680px;background:#020510;display:grid;place-items:center;padding:30px}
+/* marketing (wine) */
+.mk{overflow-x:clip;background:radial-gradient(900px 420px at 80% 30%,rgba(236,72,153,.18),transparent 60%),#12070d;color:#f5e9ef;font-family:Jost,sans-serif;padding-bottom:6px}
+.nv{overflow-x:clip;background:radial-gradient(700px 300px at 50% 0%,rgba(30,58,138,.25),transparent 70%),#050812;color:#e6e8f3;font-family:Inter,system-ui,sans-serif;padding-bottom:6px}
+.mnav{display:flex;align-items:center;gap:14px;margin:12px 60px;padding:7px 10px 7px 14px;border-radius:999px;background:rgba(32,12,22,.85);border:1px solid #3a1a2b;font-family:Inter,sans-serif;font-size:11.5px}
+.mnav .ml{display:flex;gap:4px;margin-left:auto;color:#d9c7d1}
+.mnav .ml span{padding:5px 10px;border-radius:999px;white-space:nowrap}
+.mnav .ml span.on{background:linear-gradient(90deg,#f472b6,#ec4899);color:#fff;font-weight:600}
+.mnav .mr{display:flex;align-items:center;gap:10px;color:#d9c7d1}
+.b18{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #ec4899;color:#f9a8d4;font:700 8.5px/1 Inter,sans-serif;flex:none}
+.balp{display:inline-flex;align-items:center;gap:6px;border:1px solid #3a1a2b;border-radius:999px;padding:4px 6px 4px 10px;color:#f9a8d4;font-weight:600;white-space:nowrap}
+.balp b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#2d1322;color:#fff}
+.bpk{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 16px;border-radius:999px;background:linear-gradient(90deg,#f472b6,#db2777);color:#fff;font-weight:600;font-size:12px;white-space:nowrap;border:0}
+.bol{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 16px;border-radius:999px;border:1px solid #5a2a40;color:#f5e9ef;font-weight:500;font-size:12px;white-space:nowrap}
+.bd{font-family:'Bodoni Moda',serif;font-weight:400}
+.it2{font-style:italic;background:linear-gradient(90deg,#fbcfe8,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mbadge{display:inline-flex;align-items:center;gap:6px;border:1px solid #4a2236;border-radius:999px;padding:4px 10px;font-size:10.5px;color:#f3d6e3}
+.mbadge::before{content:"";width:5px;height:5px;border-radius:50%;background:#ec4899}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:44px;padding:28px 80px 16px}
+.demo{background:#1a0b14;border:1px solid #4a1f35;border-radius:18px;overflow:hidden;box-shadow:0 0 40px rgba(236,72,153,.25)}
+.demo .dh{display:flex;align-items:center;gap:8px;padding:8px 10px;font:10.5px 'JetBrains Mono',monospace}
+.ph{position:relative;background:linear-gradient(160deg,hsl(var(--h,330) 35% 32%),hsl(calc(var(--h,330) + 35) 30% 13%));display:grid;place-items:center;color:rgba(255,255,255,.45);font-size:10px}
+.ph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.12),transparent 55%)}
+.code{background:#14070f;border:1px solid #3a1a2b;border-radius:10px;padding:8px 10px;font:10.5px/1.6 'JetBrains Mono',monospace;color:#f3d6e3}
+.ribbon{margin:14px 0 0;transform:rotate(-1.4deg);background:linear-gradient(90deg,#ec4899,#f472b6);color:#2a0716;font:700 22px/1 Inter,sans-serif;padding:9px 0;white-space:nowrap;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;padding:22px 60px 16px}
+.stats div{border-left:1px solid #2e1520}.stats div:first-child{border-left:0}
+.stats b{display:block;font:italic 400 52px/1 'Bodoni Moda',serif}
+.stats span{font-size:11px;color:#d6c3cd}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;text-align:center;padding:14px 110px 26px}
+.num{font:400 96px/1 'Bodoni Moda',serif;color:transparent;-webkit-text-stroke:1.2px #f0509a}
+.num.f{color:#f9a8d4;-webkit-text-stroke:0;font-style:italic;font-size:66px}
+.cir{width:40px;height:40px;border-radius:50%;margin:8px auto;background:linear-gradient(135deg,#f472b6,#db2777);display:grid;place-items:center;color:#fff;box-shadow:0 0 0 6px #1d0a14}
+.mft{border-top:1px solid #2e1520;padding:20px 80px 16px;font-size:11px;color:#c7b3be}
+.mft .cols{display:grid;grid-template-columns:1.4fr repeat(4,minmax(0,1fr));gap:12px}
+.mft h5{margin:0 0 6px;font:600 11px/1 Inter,sans-serif;color:#fff}
+.mft .cols div span{display:block;padding:2px 0}
+/* model square + docs */
+.mcard{background:#0b0e1f;border:1px solid #232744;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:7px;font-size:11px}
+.mav{width:24px;height:24px;border-radius:50%;background:#1b1f35;display:grid;place-items:center;font-size:10px;color:#c7cae0;flex:none}
+.org{color:#fb923c}
+.flt{background:#0b0e1f;border:1px solid #232744;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.flt h6{margin:6px 0 0;font:600 11.5px/1 Inter,sans-serif;color:#fff}
+.mcard2{background:#1a0b14;border:1px solid #3e1a2c;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:7px;font-size:11px;color:#eedde6}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#2d1322;color:#f9a8d4;font-size:10px;font-weight:600;white-space:nowrap}
+.ptbl{width:100%;border-collapse:collapse;font-size:11px}
+.ptbl td{padding:4px 0;border-bottom:1px solid #2e1520}.ptbl td:last-child{text-align:right;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.dsb{display:flex;flex-direction:column;gap:1px;font-size:11.5px;color:#a5a8bf}
+.dsb span{padding:4px 8px;border-radius:6px}
+.dsb .h{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:#8b8fa8;padding:4px 8px}
+.dtbl{border-collapse:collapse;font-size:11px;width:100%}
+.dtbl th,.dtbl td{border:1px solid #23263d;padding:6px 8px;text-align:left;vertical-align:top}
+.dtbl th{background:#121535;color:#fff}
+.cd{background:#14162e;border-radius:4px;padding:1px 5px;font:10.5px 'JetBrains Mono',monospace;color:#e6e7f2}
+.dcode{background:#0e1027;border:1px solid #23263d;border-radius:10px;padding:10px 12px;font:10.5px/1.6 'JetBrains Mono',monospace;color:#d6d8e6;white-space:pre}
+/* studio */
+.st{background:#110a10;color:#f3e6ee;font-family:Inter,sans-serif;min-height:680px}
+.shd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #26141f;font-size:11.5px}
+.stg{display:grid;grid-template-columns:360px minmax(0,1fr);gap:12px;padding:12px}
+.stl{background:#1a0f17;border:1px solid #2e1a28;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.stl .seg2{display:grid;grid-template-columns:1fr 1fr;background:#120a10;border-radius:10px;padding:3px}
+.stl .seg2 span{text-align:center;padding:6px;border-radius:8px;color:#bda9b5}
+.stl .seg2 span.on{background:#2b1824;border:1px solid #5a3a4c;color:#fff}
+.sbox{background:#1f1219;border:1px solid #33202c;border-radius:12px;padding:9px 10px;color:#bfa9b6;font-size:11px}
+.gen{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 10px 0 14px;border-radius:12px;font-weight:600}
+.gen.dis{background:linear-gradient(90deg,#a8457e,#9a3f74);color:#e3a9c8}
+.gen.on{background:linear-gradient(90deg,#f472b6,#db2777);color:#fff}
+.gen.wait{background:#1f1219;border:1px solid #5a3a4c;color:#f3e6ee}
+.gen b{background:rgba(0,0,0,.25);border-radius:7px;padding:3px 7px;font:600 10.5px 'JetBrains Mono',monospace}
+.str{background:#160c14;border:1px solid #2a1722;border-radius:16px;padding:14px}
+.tg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.tc .ph{aspect-ratio:3/4;border-radius:10px}
+.tc p{margin:5px 0 0;font-size:11px;font-weight:600;line-height:1.3}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:2px;border-radius:10px;overflow:hidden;aspect-ratio:3/4}
+.split .ph{aspect-ratio:auto;border-radius:0}
+.lbl{position:absolute;left:5px;bottom:5px;z-index:2;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:2px 6px;font-size:9.5px}
+.sq{background:#1f1219;border:1px solid #33202c;border-radius:10px;padding:8px 10px;font-size:10.5px}
+.sq b{display:block;font-size:11.5px;color:#fff;margin-top:2px}
+.pbox{background:#1a0f17;border:1px solid #33202c;border-radius:12px;padding:10px 12px;font-size:11px;line-height:1.6;color:#e7d6df}
+.blk{background:#5a3a4c;color:transparent;border-radius:2px;letter-spacing:-.5px}
+/* sign-in */
+.si{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#0b0508;min-height:680px;font-family:Jost,sans-serif;color:#f5e9ef}
+.sil{padding:24px 80px;display:flex;flex-direction:column;gap:9px}
+.fld{height:34px;border-radius:10px;background:#1d1a24;border:1px solid #2e2a38;display:flex;align-items:center;gap:8px;padding:0 12px;color:#d6d0dd;font-size:12px}
+.sir{margin:12px;border-radius:22px;background:linear-gradient(160deg,#4a1a35,#1d0a14);border:1px solid #5a2a40;padding:20px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.cfb{display:flex;align-items:center;justify-content:space-between;height:44px;border-radius:6px;background:#3a3a3a;border:1px solid #555;padding:0 12px;color:#eee;font:12px Inter,sans-serif}
+.note{background:#2a1a08;border:1px solid #7a5310;color:#fcd9a0;border-radius:10px;padding:8px 12px;font-size:12px;display:flex;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-pow" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+<symbol id="i-vid" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+<symbol id="i-arr" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4H5a2 2 0 0 0 0 4h15v4"/><path d="M3 6v12a2 2 0 0 0 2 2h15v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5c-1.4 0-2.5.9-2.5 2s1.1 1.6 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2A2.5 2.5 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/></symbol>
+<symbol id="i-barrier" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="6" rx="1"/><path d="M6 13v6M18 13v6M6 7V4M18 7V4M7 7l4 6M13 7l4 6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5Z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 2h6M10 2v7L4 20a1 1 0 0 0 .9 1.5h14.2A1 1 0 0 0 20 20L14 9V2"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></symbol>
+</svg>
+
+<header class="top band">
+<div class="wrap toprow">
+<div>
+<p class="kick">Spicylab API · review of n***router.spicylab.ai · from your capture of Dec 2, 2026</p>
+<h1>Every UI/UX issue on the site, and the fix for each one</h1>
+<p class="lede">The left side of each pair shows the screen as it is now, with <span class="pinx">1</span> red pins on the problems. The right side shows the fixed version, with <span class="pinx g">1</span> green pins on the same numbers. The notes under each screen explain the pins in order. Every screen is drawn on a 1920px-wide canvas: it fits your window by default, and "Actual size" in the bar below shows it at 100%.</p>
+<div class="facts"><div><b id="nSec">0</b><span>screens</span></div><div><b id="nIss">0</b><span>issues</span></div></div>
+<p class="fine">Adult words are censored with asterisks, every photo is a placeholder, and the username, email and IP addresses are replaced with sample values. Home page sections 3 and 4 weren't in the zip, so they aren't covered here.</p>
+</div>
+<div class="first">
+<h3>Fix these first</h3>
+<ol>
+<li><a href="#wallet">Wallet page loads blank</a>, so nobody can top up, and that's how you get paid.</li>
+<li><a href="#signin">Signed-in users get sent to Sign in</a> on Task Logs, Profile, Security and every template page.</li>
+<li><a href="#playground">Playground prints a raw Cloudflare error page</a> into the chat.</li>
+<li><a href="#models">Models page shows raw billing formulas</a> and files every model under "Chat".</li>
+<li><a href="#template">Template price doesn't match the docs</a>: $0.05 in the Studio, $0.55 per task in the docs.</li>
+<li><a href="#about">About page shows an admin placeholder</a> to the public.</li>
+</ol>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Screens">
+<span class="grp">Console</span>
+<a href="#overview">Overview</a><a href="#analytics">Analytics</a><a href="#keys">API keys</a><a href="#wallet">Wallet</a><a href="#usage">Usage logs</a><a href="#audit">Audit log</a><a href="#playground">Playground</a><a href="#signin">Sign-in</a>
+<span class="grp">Public site</span>
+<a href="#hero">Home hero</a><a href="#steps">Home steps</a><a href="#models">Models</a><a href="#rankings">Rankings</a><a href="#docs">Docs</a><a href="#about">About + footer</a>
+<span class="grp">Studio</span>
+<a href="#studio">Studio</a><a href="#template">Template page</a>
+<span class="grp">Site-wide</span>
+<a href="#headers">Headers + branding</a>
+<span class="sz" role="group" aria-label="Screen size"><button type="button" data-z="fit" class="on">Fit to window</button><button type="button" data-z="full">Actual size · 1920px</button></span>
+</nav>
+
+<main>
+
+<!-- ============ 1 OVERVIEW ============ -->
+<section class="sec band" id="overview"><div class="wrap">
+<div class="sh"><div><p class="crumb">Console · /dashboard/overview</p><h2>Overview</h2><p class="sum">The first screen after sign-in. It repeats numbers, fills most of the space with empty boxes, and hides the shortcuts returning users need.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/dashboard/overview"><div class="vp"><div class="scr">
+<div class="cs" data-v="old" data-act="Overview" data-pins="Dashboard:8"><main class="cm">
+<div class="row sp"><span class="ct1">Overview</span><span class="sm mut rel xo">Setup guide<i class="pin">7</i></span></div>
+<div class="cc ovu">
+<div class="ovl"><div class="ct2">Usage at a glance</div><div class="sm mut">Monitor balance, usage, and request volume</div>
+<div class="g3 mt">
+<div class="tile rel xo"><i class="pin">1</i><div class="row sm mut"><span class="ib"><svg class="ic s"><use href="#i-bolt"/></svg></span>Last 24h usage</div><div class="big">$0</div><div class="xs mut">Consumed in the last 24 hours (USD)</div><div class="spark"></div></div>
+<div class="tile"><div class="row sm mut"><span class="ib"><svg class="ic s"><use href="#i-chart"/></svg></span>Historical Usage</div><div class="big"><span class="rel xo">$7.6<i class="pin">2</i></span></div><div class="xs mut">Total consumed (USD)</div><div class="spark rel xo"><i class="pin">3</i></div></div>
+<div class="tile"><div class="row sm mut"><span class="ib"><svg class="ic s"><use href="#i-pulse"/></svg></span>Request Count</div><div class="big">36</div><div class="xs mut">Total requests made</div><div class="spark" style="background:#e9d5ff"></div></div>
+</div></div>
+<div class="bal">
+<div class="row sp xs"><span class="mut rel xo">Credit remaining<i class="pin">4</i></span><span class="row"><i class="dot gr"></i>Healthy</span></div>
+<div class="big">$493.94</div>
+<div class="g2"><div class="mini rel xo"><i class="pin">1</i><span class="xs mut">Last 24h usage</span><b class="sm">$0</b></div><div class="mini"><span class="xs mut">Runway</span><b class="sm">No recent usage</b></div></div>
+<div style="flex:1"></div>
+<span class="btn pri wide rel xo">Wallet<svg class="ic"><use href="#i-arr"/></svg><i class="pin">5</i></span>
+</div></div>
+<div class="g3 rel xo"><i class="pin">6</i>
+<div class="pnl"><div class="pnh"><div class="row ct2"><svg class="ic"><use href="#i-globe"/></svg>API Info</div><div class="xs mut">Configured routes and latency checks</div></div><div class="pe">No API routes configured</div></div>
+<div class="pnl"><div class="pnh"><div class="row ct2"><svg class="ic"><use href="#i-bell"/></svg>Announcements</div><div class="xs mut">Latest platform updates and notices</div></div><div class="pe">No announcements at this time</div></div>
+<div class="pnl"><div class="pnh"><div class="row ct2"><svg class="ic"><use href="#i-pulse"/></svg>Uptime</div><div class="xs mut">Grouped monitor status from Uptime Kuma</div></div><div class="pe">No uptime monitoring configured</div></div>
+</div>
+</main></div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/console/overview"><div class="vp"><div class="scr">
+<div class="cs" data-v="new" data-act="Overview" data-pins="Analytics:g8"><main class="cm">
+<div class="row sp"><span class="ct1">Overview</span><div class="row rel ok"><i class="pin g">7</i><span class="btn pri"><svg class="ic s"><use href="#i-plus"/></svg>Create API key</span><span class="btn"><svg class="ic s"><use href="#i-spark"/></svg>Open Studio</span><span class="btn"><svg class="ic s"><use href="#i-book"/></svg>Docs</span></div></div>
+<div class="cc balx">
+<div><span class="sm mut rel ok">Balance<i class="pin g">4</i></span><div class="huge">$493.94</div><div class="xs mut">Each task is charged from your balance. A task that fails costs nothing.</div></div>
+<div class="col" style="align-items:flex-end"><span class="btn pri lg rel ok"><svg class="ic s"><use href="#i-plus"/></svg>Top up balance<i class="pin g">5</i></span><span class="xs lnk">Wallet history ›</span></div>
+</div>
+<div class="g3">
+<div class="tile rel ok"><i class="pin g">1</i><div class="sm mut">Spent today</div><div class="big">$0.00</div><div class="xs mut"><span class="rel ok">No usage today<i class="pin g">3</i></span></div></div>
+<div class="tile"><div class="sm mut">Spent all time</div><div class="big"><span class="rel ok">$7.60<i class="pin g">2</i></span></div><div class="xs mut">Across all keys</div></div>
+<div class="tile"><div class="sm mut">Requests</div><div class="big">36</div><div class="xs mut">All time · <span class="lnk">Usage logs ›</span></div></div>
+</div>
+<div class="cc pad nx rel ok"><i class="pin g">6</i>
+<div class="ct2" style="margin-bottom:4px">Next steps</div>
+<div class="r"><span class="ib"><svg class="ic s"><use href="#i-vid"/></svg></span><span style="flex:1">Send your first video task</span><span class="lnk sm">Quickstart ›</span></div>
+<div class="r"><span class="ib"><svg class="ic s"><use href="#i-bell"/></svg></span><span style="flex:1">Get results by webhook instead of polling</span><span class="lnk sm">Webhooks ›</span></div>
+<div class="r"><span class="ib"><svg class="ic s"><use href="#i-key"/></svg></span><span style="flex:1">Set a spending limit on a key</span><span class="lnk sm">API keys ›</span></div>
+<div class="xs mut" style="margin-top:6px">Status and announcements only appear here when there's something to show.</div>
+</div>
+</main></div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>"Last 24h usage" is shown twice: in the first tile and again under the balance.</span></li>
+<li><i class="n">2</i><span>"$7.6" sits next to "$493.94", so amounts aren't formatted the same way.</span></li>
+<li><i class="n">3</i><span>The lines under the tiles are flat bars that carry no information.</span></li>
+<li><i class="n">4</i><span>"Credit remaining", "Runway" and "Healthy" don't fit: you bill from a balance, not credits, and "Runway: No recent usage" means nothing to a customer.</span></li>
+<li><i class="n">5</i><span>The only balance action is a button labelled "Wallet", which doesn't say what it does.</span></li>
+<li><i class="n">6</i><span>Three empty boxes fill most of the screen, and "Uptime Kuma" is the name of an internal tool.</span></li>
+<li><i class="n">7</i><span>Once setup is done, the shortcuts to keys, logs and docs disappear. Only a small "Setup guide" link is left.</span></li>
+<li><i class="n">8</i><span>The sidebar has "Overview" and "Dashboard" next to each other, with nothing to say how they differ.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>Each figure appears once.</span></li>
+<li><i class="n">2</i><span>Every amount shows two decimals ($7.60).</span></li>
+<li><i class="n">3</i><span>Plain text ("No usage today") replaces the empty bars.</span></li>
+<li><i class="n">4</i><span>It's called "Balance", which matches how billing works.</span></li>
+<li><i class="n">5</i><span>"Top up balance" is the main button, with wallet history beside it.</span></li>
+<li><i class="n">6</i><span>Empty panels are hidden, and a short next-steps card takes their place.</span></li>
+<li><i class="n">7</i><span>Create API key, Open Studio and Docs sit in the page header and are always there.</span></li>
+<li><i class="n">8</i><span>"Dashboard" is renamed "Analytics".</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 2 ANALYTICS ============ -->
+<section class="sec band" id="analytics"><div class="wrap">
+<div class="sh"><div><p class="crumb">Console · /dashboard/models</p><h2>Analytics ("Model Call Analytics")</h2><p class="sum">Built for text models: it counts tokens and cache hits for a platform that sells images and video, and draws a blank grid when there's no data.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/dashboard/models"><div class="vp"><div class="scr">
+<div class="cs" data-v="old" data-act="Dashboard" data-pins="Dashboard:5"><main class="cm">
+<span class="ct1">Model Call Analytics</span>
+<div class="row sp"><span class="seg rel xo"><span class="on">Model Call Analytics</span><span>Flow</span><i class="pin">1</i></span><div class="row"><span class="btn"><svg class="ic s"><use href="#i-sliders"/></svg>Preferences</span><span class="btn"><svg class="ic s"><use href="#i-filter"/></svg>Filter</span></div></div>
+<div class="cc strip rel xo"><i class="pin">2</i>
+<div><span class="c7">TOTAL COUNT</span><span class="big">0</span><span class="xs mut"><span class="rel xo">Statistical count<i class="pin">3</i></span></span></div>
+<div><span class="c7">TOTAL QUOTA</span><span class="big">$0</span><span class="xs mut">Statistical quota</span></div>
+<div><span class="c7">TOTAL TOKENS</span><span class="big">0</span><span class="xs mut">Statistical tokens</span></div>
+<div><span class="c7">CACHE READ</span><span class="big">0</span><span class="xs mut">Statistical tokens</span></div>
+<div><span class="c7">CACHE WRITE</span><span class="big">0</span><span class="xs mut">Statistical tokens</span></div>
+<div><span class="c7">AVERAGE RPM</span><span class="big">0</span><span class="xs mut">Requests per minute</span></div>
+<div><span class="c7">AVERAGE TPM</span><span class="big">0</span><span class="xs mut">Tokens per minute</span></div>
+</div>
+<div class="cc"><div class="row sp pad" style="border-bottom:1px solid #1b1e33"><span class="row"><span class="ct2">Quota Distribution</span><span class="xs mut">Total: $0.00</span></span><span class="seg"><span class="on">Bar Chart</span><span>Area Chart</span></span></div>
+<div class="chart rel xo"><i class="pin">4</i>
+<div class="gl2"><span>1</span><i></i></div><div class="gl2"><span>0.8</span><i></i></div><div class="gl2"><span>0.6</span><i></i></div><div class="gl2"><span>0.4</span><i></i></div><div class="gl2"><span>0.2</span><i></i></div><div class="gl2"><span>0</span><i></i></div>
+</div></div>
+</main></div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/console/analytics"><div class="vp"><div class="scr">
+<div class="cs" data-v="new" data-act="Analytics" data-pins="Analytics:g5"><main class="cm">
+<div class="row sp"><span class="ct1 rel ok">Analytics<i class="pin g">1</i></span><div class="row"><span class="seg"><span>Today</span><span class="on">7 days</span><span>30 days</span><span>Custom</span></span><span class="btn"><svg class="ic s"><use href="#i-filter"/></svg>Filter</span></div></div>
+<div class="g4 rel ok"><i class="pin g">2</i>
+<div class="tile"><span class="sm mut row"><svg class="ic s"><use href="#i-img"/></svg>Images generated</span><span class="big">0</span><span class="xs mut">Last 7 days</span></div>
+<div class="tile"><span class="sm mut row"><svg class="ic s"><use href="#i-vid"/></svg>Video seconds</span><span class="big">0</span><span class="xs mut">Last 7 days</span></div>
+<div class="tile"><span class="sm mut row"><svg class="ic s"><use href="#i-coin"/></svg>Spent</span><span class="big">$0.00</span><span class="xs mut">Last 7 days</span></div>
+<div class="tile"><span class="sm mut row"><svg class="ic s"><use href="#i-alert"/></svg>Failed tasks</span><span class="big">0</span><span class="xs mut"><span class="rel ok">Not charged<i class="pin g">3</i></span></span></div>
+</div>
+<div class="cc"><div class="row sp pad" style="border-bottom:1px solid #1b1e33"><span class="ct2">Spend by model</span><span class="xs mut">Last 7 days</span></div>
+<div class="empty rel ok" style="margin:10px"><i class="pin g">4</i><span class="eic"><svg class="ic"><use href="#i-chart"/></svg></span><b style="color:#fff">No generations in the last 7 days</b><span class="xs mut">Try a wider range, or run something in the Studio.</span><div class="row mt"><span class="btn">Show last 30 days</span><span class="btn pri">Open Studio</span></div></div>
+</div>
+</main></div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>The page title is repeated as the first tab.</span></li>
+<li><i class="n">2</i><span>Tokens, cache read/write, RPM, TPM and "quota" are text-model metrics, but you sell images and video.</span></li>
+<li><i class="n">3</i><span>The tiles say "Statistical count", "Statistical quota" and "Statistical tokens", which explains nothing.</span></li>
+<li><i class="n">4</i><span>With no data, the chart draws an empty 0–1 grid with no message.</span></li>
+<li><i class="n">5</i><span>The sidebar says "Dashboard", but the page it opens is called "Model Call Analytics".</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>One title, "Analytics", with date presets beside it.</span></li>
+<li><i class="n">2</i><span>The tiles count what customers buy: images, video seconds, spend and failed tasks.</span></li>
+<li><i class="n">3</i><span>Each tile says what it covers ("Last 7 days", "Not charged").</span></li>
+<li><i class="n">4</i><span>The empty state says what's missing and offers a wider range or the Studio.</span></li>
+<li><i class="n">5</i><span>The sidebar and the title both say "Analytics".</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 3 API KEYS ============ -->
+<section class="sec band" id="keys"><div class="wrap">
+<div class="sh"><div><p class="crumb">Console · /keys</p><h2>API keys</h2><p class="sum">The table is wider than the screen, has an unlabeled column, and its action icons read like statuses.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/keys"><div class="vp"><div class="scr">
+<div class="cs" data-v="old" data-act="API Keys"><main class="cm">
+<div class="row sp"><span class="ct1">API Keys</span><div class="row"><span class="btn"><svg class="ic s"><use href="#i-globe"/></svg>API Addresses<svg class="ic s"><use href="#i-chev"/></svg></span><span class="btn pri"><svg class="ic s"><use href="#i-plus"/></svg>Create API Key</span></div></div>
+<div class="row"><span class="inp" style="width:170px">Filter by name...</span><span class="inp" style="width:170px">Filter by API key...</span><span class="chip" style="border-style:dashed">⊕ Status</span><span style="flex:1"></span><span class="btn">View</span></div>
+<div class="tw">
+<table class="tbl" style="min-width:1440px"><thead><tr><th>○</th><th>Name</th><th>Status</th><th>API Key</th><th><span class="rel xo">Quota ($)<i class="pin">4</i></span></th><th><span class="rel xo" style="display:inline-block;width:34px;height:14px"><i class="pin">1</i></span></th><th><span class="rel xo">Group<i class="pin">5</i></span></th><th>Model</th><th style="position:sticky;right:0;background:#0b0d1f">Actions</th></tr></thead>
+<tbody>
+<tr><td>○</td><td class="b">Production</td><td class="okc">Enabled</td><td class="mono">sk-**********iJDc</td><td class="b">Unlimited</td><td style="text-align:right">7.5</td><td class="mut">User Group <span class="pill">Inherited</span></td><td><span style="display:inline-block;width:34px;overflow:hidden">Unlimi</span></td><td style="position:sticky;right:0;background:#0b0d1f"><span class="row"><span class="rel xo bdc"><svg class="ic"><use href="#i-pow"/></svg><i class="pin">3</i></span><svg class="ic"><use href="#i-edit"/></svg><svg class="ic"><use href="#i-dots"/></svg></span></td></tr>
+<tr><td>○</td><td class="b">API Key II</td><td class="mut">Disabled</td><td class="mono">sk-**********eHnB</td><td class="b">Unlimited</td><td style="text-align:right">0</td><td class="mut">User Group <span class="pill">Inherited</span></td><td><span style="display:inline-block;width:34px;overflow:hidden">Unlimi</span></td><td style="position:sticky;right:0;background:#0b0d1f"><span class="row"><span class="okc"><svg class="ic"><use href="#i-pow"/></svg></span><svg class="ic"><use href="#i-edit"/></svg><svg class="ic"><use href="#i-dots"/></svg></span></td></tr>
+<tr><td>○</td><td class="b">Production API</td><td class="mut">Disabled</td><td class="mono">sk-**********P3Qp</td><td class="b">Unlimited</td><td style="text-align:right">0</td><td class="mut">User Group <span class="pill">Inherited</span></td><td><span style="display:inline-block;width:34px;overflow:hidden">Unlimi</span></td><td style="position:sticky;right:0;background:#0b0d1f"><span class="row"><span class="okc"><svg class="ic"><use href="#i-pow"/></svg></span><svg class="ic"><use href="#i-edit"/></svg><svg class="ic"><use href="#i-dots"/></svg></span></td></tr>
+</tbody></table>
+<div style="height:300px"></div>
+<div class="hsb rel xo"><i></i><i class="pin" style="right:8px;top:-14px">2</i></div>
+</div>
+<div class="row" style="justify-content:flex-end"><span class="sm mut">Total: 3 · Rows per page</span><span class="inp" style="width:56px">20</span><span class="av" style="background:#a855f7">1</span></div>
+</main></div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/console/keys"><div class="vp"><div class="scr">
+<div class="cs" data-v="new" data-act="API keys"><main class="cm">
+<div class="row sp"><span class="ct1">API keys</span><span class="btn pri"><svg class="ic s"><use href="#i-plus"/></svg>Create API key</span></div>
+<div class="row"><span class="inp" style="width:220px"><svg class="ic s"><use href="#i-search"/></svg>Search keys</span><span class="inp">Status: All<svg class="ic s"><use href="#i-chev"/></svg></span></div>
+<div class="tw rel ok"><i class="pin g">2</i>
+<table class="tbl"><thead><tr><th>Name</th><th>Key</th><th>Status</th><th><span class="rel ok">Spending limit<i class="pin g">4</i></span></th><th><span class="rel ok">Spent<i class="pin g">1</i></span></th><th>Models</th><th>Actions</th></tr></thead>
+<tbody>
+<tr><td class="b">Production</td><td><span class="row mono">sk-••••iJDc<span class="rel ok mut"><svg class="ic s"><use href="#i-copy"/></svg><i class="pin g">5</i></span></span></td><td><span class="row rel ok"><span class="sw on"></span>On<i class="pin g">3</i></span></td><td>No limit</td><td class="mono">$7.50</td><td>All models</td><td><svg class="ic"><use href="#i-dots"/></svg></td></tr>
+<tr class="dim"><td class="b">API Key II</td><td><span class="row mono">sk-••••eHnB<svg class="ic s"><use href="#i-copy"/></svg></span></td><td><span class="row"><span class="sw"></span>Off</span></td><td>No limit</td><td class="mono">$0.00</td><td>All models</td><td><svg class="ic"><use href="#i-dots"/></svg></td></tr>
+<tr class="dim"><td class="b">Production API</td><td><span class="row mono">sk-••••P3Qp<svg class="ic s"><use href="#i-copy"/></svg></span></td><td><span class="row"><span class="sw"></span>Off</span></td><td>No limit</td><td class="mono">$0.00</td><td>All models</td><td><svg class="ic"><use href="#i-dots"/></svg></td></tr>
+</tbody></table>
+</div>
+<div class="sm mut">3 keys · 1 on. Group and other settings live in each key's details (⋯).</div>
+</main></div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>One column has no header. Its numbers (7.5, 0, 0) turn out to be the amount spent.</span></li>
+<li><i class="n">2</i><span>The table is wider than the screen, so "Model" is cut to "Unlimi" and you have to scroll sideways.</span></li>
+<li><i class="n">3</i><span>The icons show the action, not the state: a red icon on the enabled key and a green one on disabled keys read backwards next to the Status column.</span></li>
+<li><i class="n">4</i><span>"Quota ($): Unlimited" sits beside the unlabeled number, so it's unclear which is the limit and which is the spend.</span></li>
+<li><i class="n">5</i><span>"User Group · Inherited" is admin wording that customers can't act on.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>Every column has a header, and spend shows as "$7.50".</span></li>
+<li><i class="n">2</i><span>Seven short columns fit on screen with no sideways scroll.</span></li>
+<li><i class="n">3</i><span>Status is an on/off switch labelled with its current state.</span></li>
+<li><i class="n">4</i><span>"Spending limit" and "Spent" are separate, clearly named columns.</span></li>
+<li><i class="n">5</i><span>Group moves into the key's details, and Copy sits next to each key.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 4 WALLET ============ -->
+<section class="sec band" id="wallet"><div class="wrap">
+<div class="sh"><div><p class="crumb">Console · /wallet (same on /docs/templates)</p><h2>Wallet</h2><p class="sum">The capture of this page is completely blank. If customers see the same, nobody can top up.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/wallet"><div class="vp"><div class="scr">
+<div class="blank rel">
+<span class="ann rel" style="position:absolute;top:18px;left:18px">No header or sidebar either<i class="pin">2</i></span>
+<span class="ann rel" style="max-width:300px;text-align:center">The whole page stays dark: no spinner, no error, no Retry. /docs/templates looked the same.<i class="pin">1</i></span>
+</div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/console/wallet"><div class="vp"><div class="scr">
+<div class="cs" data-v="new" data-act="Wallet" data-pins="Wallet:g2"><main class="cm">
+<span class="ct1">Wallet</span>
+<div class="cc balx"><div><span class="sm mut">Balance</span><div class="huge">$493.94</div><div class="xs mut">Charged per task, in USD. Failed tasks cost nothing.</div></div></div>
+<div class="cc pad col rel ok"><i class="pin g">1</i>
+<span class="ct2">Top up</span>
+<div class="row wr"><span class="chip">$10</span><span class="chip on">$25</span><span class="chip">$50</span><span class="chip">$100</span><span class="chip">Custom</span></div>
+<span class="sm mut">Pay with</span>
+<div class="g2"><div class="tile" style="border-color:#7c3aed;background:#140f2a"><span class="row b"><svg class="ic"><use href="#i-card"/></svg>Card</span><span class="xs mut">via VoltPay</span></div><div class="tile"><span class="row b"><svg class="ic"><use href="#i-coin"/></svg>Crypto</span><span class="xs mut">via MixPay</span></div></div>
+<span class="btn pri lg" style="align-self:flex-start">Top up $25</span>
+</div>
+<span class="xs mut">If the page can't load, this shows instead of a blank screen:</span>
+<div class="errc rel ok"><i class="pin g">3</i><span class="row b" style="color:#fecdd3"><svg class="ic"><use href="#i-alert"/></svg>We couldn't load your wallet</span><span class="sm" style="color:#e5b9c4">Check your connection and try again. Your balance is safe.</span><div class="row"><span class="btn"><svg class="ic s"><use href="#i-refresh"/></svg>Retry</span><span class="btn">Contact support</span></div></div>
+</main></div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>/wallet and /docs/templates stayed completely blank, with no loader, no error and no way to retry. A blank Wallet blocks top-ups.</span></li>
+<li><i class="n">2</i><span>Not even the header or sidebar appear, so the only way out is the browser's back button.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>A working wallet: balance, top-up amounts, and payment by card (VoltPay) or crypto (MixPay).</span></li>
+<li><i class="n">2</i><span>The console frame loads first, so the sidebar always works.</span></li>
+<li><i class="n">3</i><span>If loading fails, an error card offers Retry and Contact support instead of a blank page.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 5 USAGE LOGS ============ -->
+<section class="sec band" id="usage"><div class="wrap">
+<div class="sh"><div><p class="crumb">Console · /usage-logs/common</p><h2>Usage logs</h2><p class="sum">It only shows today by default, then tells an account with 36 requests that no calls have been made.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/usage-logs/common"><div class="vp"><div class="scr">
+<div class="cs" data-v="old" data-act="Usage Logs"><main class="cm">
+<span class="ct1"><span class="rel xo">Common Logs<i class="pin">1</i></span></span>
+<div class="cc pad col">
+<div class="row"><span class="rel xo" style="display:inline-flex;flex:none;border-radius:999px"><span class="inp" style="width:310px"><svg class="ic s"><use href="#i-cal"/></svg>2026-12-02 00:00:00 ~ 2026-12-02 15:34:48</span><i class="pin">2</i></span><span class="inp" style="width:210px">Model Name</span><span class="inp" style="width:210px">Group</span><span class="inp" style="width:210px">All Types</span><span class="sm mut">Expand ▾</span></div>
+<div class="row sp"><div class="row"><span class="chip">Usage <b class="mono">$0</b></span><span class="chip">RPM <b class="mono">0</b></span><span class="chip">TPM <b class="mono">0</b></span></div><div class="row"><span class="rel xo mut"><svg class="ic"><use href="#i-eye"/></svg><i class="pin">5</i></span><span class="btn">Reset</span><span class="btn pri">Search</span><span class="btn">Export</span><span class="btn">View</span></div></div>
+</div>
+<div class="tw"><table class="tbl"><thead><tr><th>Time</th><th><span class="rel xo">Token<i class="pin">3</i></span></th><th>Model</th><th><span class="rel xo">Stream<i class="pin">4</i></span></th><th>Tokens</th><th>Cost</th><th>Timing</th><th>Details</th></tr></thead></table>
+<div class="empty" style="padding:110px 12px"><span class="eic"><svg class="ic"><use href="#i-db"/></svg></span><b style="color:#fff">No Logs Found</b><span class="sm mut rel xo">No usage logs available. Logs will appear here once API calls are made.<i class="pin">2</i></span></div>
+</div>
+</main></div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/console/usage-logs"><div class="vp"><div class="scr">
+<div class="cs" data-v="new" data-act="Usage logs"><main class="cm">
+<span class="ct1"><span class="rel ok">Usage logs<i class="pin g">1</i></span></span>
+<div class="row sp wr"><div class="row wr"><span class="seg rel ok"><span>Today</span><span class="on">7 days</span><span>30 days</span><span>Custom</span><i class="pin g">2</i></span><span class="inp">API key: All<svg class="ic s"><use href="#i-chev"/></svg></span><span class="inp">Model: All<svg class="ic s"><use href="#i-chev"/></svg></span><span class="inp">Type: All<svg class="ic s"><use href="#i-chev"/></svg></span></div><span class="btn"><svg class="ic s"><use href="#i-up"/></svg>Export CSV</span></div>
+<span class="xs mut"><span class="rel ok">Filters apply as you change them.<i class="pin g">5</i></span></span>
+<div class="tw"><table class="tbl"><thead><tr><th>Time</th><th><span class="rel ok">API key<i class="pin g">3</i></span></th><th>Model</th><th><span class="rel ok">Type<i class="pin g">4</i></span></th><th>Output</th><th>Cost</th><th>Status</th><th>Duration</th></tr></thead></table>
+<div class="empty" style="padding:100px 12px"><span class="eic"><svg class="ic"><use href="#i-db"/></svg></span><b style="color:#fff">No requests in the last 7 days</b><span class="sm mut">This account has made 36 requests in total.</span><div class="row mt"><span class="btn">Show last 30 days</span><span class="btn pri">Show all time</span></div></div>
+</div>
+</main></div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>The sidebar says "Usage Logs", but the page title is "Common Logs".</span></li>
+<li><i class="n">2</i><span>The range defaults to today only, so the page says "Logs will appear here once API calls are made" to an account that has made 36 requests.</span></li>
+<li><i class="n">3</i><span>"Token" here means the API key's name, which is easy to confuse with the "Tokens" column.</span></li>
+<li><i class="n">4</i><span>"Stream", "Tokens", RPM and TPM come from text chat and don't apply to image and video tasks.</span></li>
+<li><i class="n">5</i><span>Filters only apply after clicking Search, and the eye icon and "View" button have no labels.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>The title matches the sidebar: "Usage logs".</span></li>
+<li><i class="n">2</i><span>The default range is 7 days with one-tap presets. The empty state gives the account's total and offers a wider range.</span></li>
+<li><i class="n">3</i><span>The column is called "API key".</span></li>
+<li><i class="n">4</i><span>Type (image or video), Output and Status replace the chat columns.</span></li>
+<li><i class="n">5</i><span>Filters apply instantly, and every control has a text label.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 6 AUDIT ============ -->
+<section class="sec band" id="audit"><div class="wrap">
+<div class="sh"><div><p class="crumb">Console · /usage-logs/audit</p><h2>Audit log</h2><p class="sum">Raw developer data: full browser strings, HTTP methods and API routes, cut off and only visible by scrolling sideways.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/usage-logs/audit"><div class="vp"><div class="scr">
+<div class="cs" data-v="old" data-act="Audit Logs"><main class="cm">
+<span class="ct1">Audit Logs</span>
+<div class="cc pad row wr"><span class="inp" style="width:220px"><svg class="ic s"><use href="#i-cal"/></svg>Date Range</span><span class="inp" style="width:120px">All results</span><span class="inp" style="width:130px">All categories</span><span class="sm mut">Expand ▾</span><span style="flex:1"></span><span class="btn">Reset</span><span class="btn pri">Search</span><span class="btn">View</span></div>
+<div class="tw"><div style="overflow:hidden">
+<table class="tbl aud"><thead><tr><th>Time</th><th><span class="rel xo">Username<i class="pin">4</i></span></th><th>Event</th><th>IP</th><th><span class="rel xo">Client<i class="pin">1</i></span></th><th><span class="rel xo">Method<i class="pin">2</i></span></th><th>Route</th></tr></thead>
+<tbody>
+<tr><td>2026-11-19 14:21:50</td><td>user_8821</td><td>Logged in successfully via <span class="rel xo">spicylab_app<i class="pin">3</i></span></td><td>203.0.113.24</td><td>Mozilla/5.0 (Macintosh; Intel M…</td><td class="mut">POST</td><td>/api/user/auth/app_logi</td></tr>
+<tr><td>2026-11-18 21:33:58</td><td>user_8821</td><td>Logged in successfully via spicylab_app</td><td>198.51.100.7</td><td>Mozilla/5.0 (Macintosh; Intel M…</td><td class="mut">POST</td><td>/api/user/auth/app_logi</td></tr>
+<tr><td>2026-11-18 18:40:21</td><td>user_8821</td><td>Logged in successfully via spicylab_app</td><td>203.0.113.91</td><td>Mozilla/5.0 (Macintosh; Intel M…</td><td class="mut">POST</td><td>/api/user/auth/app_logi</td></tr>
+<tr><td>2026-11-17 18:45:53</td><td>user_8821</td><td>Logged in successfully via Password</td><td>198.51.100.40</td><td>Mozilla/5.0 (Windows NT 10.0;…</td><td class="mut">POST</td><td>/api/user/login</td></tr>
+</tbody></table></div>
+<div class="hsb rel xo"><i></i><i class="pin" style="right:8px;top:-14px">5</i></div>
+</div>
+</main></div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/console/audit-log"><div class="vp"><div class="scr">
+<div class="cs" data-v="new" data-act="Audit log"><main class="cm">
+<div class="row sp"><span class="ct1">Audit log</span><span class="seg"><span>7 days</span><span class="on">30 days</span><span>All</span></span></div>
+<div class="cc pad row sp rel ok"><i class="pin g">4</i><span class="row sm"><svg class="ic"><use href="#i-lock"/></svg>Don't recognise a sign-in?</span><div class="row"><span class="btn">Change password</span><span class="btn">Sign out other sessions</span></div></div>
+<div class="tw rel ok"><i class="pin g">5</i>
+<table class="tbl"><thead><tr><th>Time</th><th><span class="rel ok">Event<i class="pin g">3</i></span></th><th><span class="rel ok">Device<i class="pin g">1</i></span></th><th>IP address</th><th>Result</th><th></th></tr></thead>
+<tbody>
+<tr><td>Nov 19, 14:21</td><td>Signed in with the SpicyLab app</td><td>Chrome on macOS</td><td class="mono">203.0.113.24</td><td class="okc">Success</td><td><svg class="ic s"><use href="#i-chev"/></svg></td></tr>
+<tr><td colspan="6" class="rel ok" style="background:#0a0c1c;white-space:normal"><i class="pin g">2</i><span class="mono xs mut">POST /api/user/auth/app_login · Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 …</span></td></tr>
+<tr><td>Nov 18, 21:33</td><td>Signed in with the SpicyLab app</td><td>Chrome on macOS</td><td class="mono">198.51.100.7</td><td class="okc">Success</td><td><svg class="ic s"><use href="#i-right"/></svg></td></tr>
+<tr><td>Nov 18, 18:40</td><td>Signed in with the SpicyLab app</td><td>Chrome on macOS</td><td class="mono">203.0.113.91</td><td class="okc">Success</td><td><svg class="ic s"><use href="#i-right"/></svg></td></tr>
+<tr><td>Nov 17, 18:45</td><td>Signed in with password</td><td>Chrome on Windows</td><td class="mono">198.51.100.40</td><td class="okc">Success</td><td><svg class="ic s"><use href="#i-right"/></svg></td></tr>
+</tbody></table></div>
+<span class="xs mut">Device names are samples of what the parsed browser string would show.</span>
+</main></div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>The Client column shows raw browser strings, cut off mid-word.</span></li>
+<li><i class="n">2</i><span>Method (POST) and Route (/api/user/…) are developer details, and the route is cut off too.</span></li>
+<li><i class="n">3</i><span>Events use internal ids like "spicylab_app".</span></li>
+<li><i class="n">4</i><span>Your own username repeats on every row of your own log.</span></li>
+<li><i class="n">5</i><span>You have to scroll sideways to see the whole table.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>The Device column reads "Chrome on macOS".</span></li>
+<li><i class="n">2</i><span>Technical details move into an expandable row.</span></li>
+<li><i class="n">3</i><span>Events read like sentences: "Signed in with the SpicyLab app".</span></li>
+<li><i class="n">4</i><span>The username column is gone. "Change password" and "Sign out other sessions" sit above the table.</span></li>
+<li><i class="n">5</i><span>Six short columns fit without scrolling.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 7 PLAYGROUND ============ -->
+<section class="sec band" id="playground"><div class="wrap">
+<div class="sh"><div><p class="crumb">Console · /playground</p><h2>Playground</h2><p class="sum">A server error is dumped into the chat as raw HTML after a 51-second wait, and a video model sits in a chat box.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/playground"><div class="vp"><div class="scr">
+<div class="cs" data-v="old" data-act="Playground"><main class="cm chatw">
+<div class="errraw rel xo"><i class="pin">1</i>&lt;h2 class="text-3xl font-normal leading-1.3 mb-4"&gt;What can I do?&lt;/h2&gt; &lt;h3 class="text-15 font-semibold mb-2"&gt;If you're a visitor of this website:&lt;/h3&gt; &lt;p class="mb-6"&gt;Please try again in a few minutes.&lt;/p&gt; &lt;h3 class="text-15 font-semibold mb-2"&gt;If you're the owner of this website:&lt;/h3&gt; &lt;ul class="ml-4"&gt; &lt;li&gt;Verify a valid SSL certificate is installed on your origin server.&lt;/li&gt; &lt;li&gt;Ensure port 443 is open and your origin supports SNI.&lt;/li&gt; &lt;/ul&gt; &lt;div class="cf-error-footer cf-wrapper w-240 lg:w-full py-10 sm:py-4 sm:px-8 mx-auto text-center sm:text-left border-solid border-0 border-t border-gray-300"&gt; &lt;span class="cf-footer-item sm:block sm:mb-1"&gt;Cloudflare Ray ID: &lt;strong class="font-semibold"&gt;a6381f6…&lt;/strong&gt;&lt;/span&gt; &lt;span id="cf-footer-item-ip" class="cf-footer-item hidden sm:block sm:mb-1"&gt;Your IP: &lt;button type="button" id="cf-footer-ip-reveal"&gt;Click to reveal&lt;/button&gt;&lt;/span&gt; &lt;script&gt;(function(){function d(){var b=a.getElementById("cf-footer-item-ip") … })();&lt;/script&gt; &lt;/div&gt; &lt;/body&gt; &lt;/html&gt;</div>
+<div class="row sm mut"><span class="rel xo">02:02:14 PM · Response time: 51.04s<i class="pin">2</i></span></div>
+<div class="row mut"><svg class="ic"><use href="#i-refresh"/></svg><svg class="ic"><use href="#i-edit"/></svg><svg class="ic"><use href="#i-trash"/></svg></div>
+<div style="flex:1;min-height:20px"></div>
+<div class="cc pad col" style="border-radius:18px">
+<span class="mut" style="font-size:13px">Ask anything</span>
+<div style="height:28px"></div>
+<div class="row sp"><div class="row mut"><svg class="ic"><use href="#i-clip"/></svg><svg class="ic"><use href="#i-globe"/></svg><svg class="ic"><use href="#i-sliders"/></svg><svg class="ic"><use href="#i-trash"/></svg></div>
+<div class="row"><span class="row sm rel xo"><svg class="ic s"><use href="#i-grid"/></svg>spicylab-i2v-sv22 <span class="pill" style="border-color:#33364f;color:#9a9eb8">default</span><i class="pin">3</i></span><span class="btn rel xo" style="background:#2a1745;border:0;color:#6d5a8a"><svg class="ic s"><use href="#i-send"/></svg>Send<i class="pin">4</i></span></div></div>
+</div>
+</main></div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/console/playground"><div class="vp"><div class="scr">
+<div class="cs" data-v="new" data-act="Playground"><main class="cm chatw">
+<span class="xs mut">While a task runs</span>
+<div class="cc prog rel ok"><i class="pin g">2</i><svg class="ic"><use href="#i-vid"/></svg><span class="sm b" style="white-space:nowrap">Generating video · 0:24</span><span class="bar"><i></i></span><span class="xs mut" style="white-space:nowrap">Videos usually take a few minutes</span><span class="btn">Cancel</span></div>
+<span class="xs mut">If it fails</span>
+<div class="errc rel ok"><i class="pin g">1</i><span class="row b" style="color:#fecdd3"><svg class="ic"><use href="#i-alert"/></svg>The video model didn't respond (error 525)</span><span class="sm" style="color:#e5b9c4">Failed after 51 s. Nothing was charged. This is usually temporary.</span><div class="row"><span class="btn"><svg class="ic s"><use href="#i-refresh"/></svg>Retry</span><span class="btn">Switch model</span><span class="sm mut" style="margin-left:6px">▸ Technical details</span></div></div>
+<div class="cc pad col rel ok" style="border-radius:18px"><i class="pin g">3</i>
+<span class="inp" style="align-self:flex-start"><svg class="ic s"><use href="#i-vid"/></svg>Image to video · spicylab-i2v-sv22<svg class="ic s"><use href="#i-chev"/></svg></span>
+<div class="drop"><svg class="ic"><use href="#i-up"/></svg><span class="sm">Add a start image</span><span class="xs mut">JPEG, PNG or WebP, up to 20 MB</span></div>
+<div class="ta sm">Describe the motion you want…</div>
+<div class="row sp"><div class="row"><span class="inp">5 s<svg class="ic s"><use href="#i-chev"/></svg></span><span class="inp">480p<svg class="ic s"><use href="#i-chev"/></svg></span></div><span class="btn pri lg rel ok"><svg class="ic s"><use href="#i-spark"/></svg>Generate · $0.50<i class="pin g">4</i></span></div>
+</div>
+</main></div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>A Cloudflare 525 error page is printed into the chat as a wall of raw HTML.</span></li>
+<li><i class="n">2</i><span>The user waited 51 seconds with no progress indicator, then got the error.</span></li>
+<li><i class="n">3</i><span>An image-to-video model is selected in a chat box that says "Ask anything", with no place to add the start image.</span></li>
+<li><i class="n">4</i><span>The Send button is so faint it looks disabled.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>A short error card says what failed and that nothing was charged, and offers Retry or Switch model. Technical details are folded away.</span></li>
+<li><i class="n">2</i><span>A progress row shows elapsed time and the typical wait, taken from your docs ("videos a few minutes").</span></li>
+<li><i class="n">3</i><span>The composer adapts to the model: a video model asks for a start image, a prompt, length and resolution.</span></li>
+<li><i class="n">4</i><span>The Generate button has full contrast and shows the price (480p, 5 s ≈ $0.50).</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 8 SIGN-IN ============ -->
+<section class="sec band" id="signin"><div class="wrap">
+<div class="sh"><div><p class="crumb">/usage-logs/task, /profile, /security and every template page</p><h2>Sign-in (session drops)</h2><p class="sum">During the capture, the user was signed in, yet these pages showed the sign-in screen or a "Sign in" button.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/usage-logs/task → sign-in"><div class="vp"><div class="scr">
+<div class="si">
+<div class="sil">
+<div class="row sp"><span class="lgw" style="border:1px solid #3a1a2b;border-radius:999px;padding:6px 12px"><span class="lgm">S</span>Spicylab API</span><span class="row" style="border:1px solid #3a1a2b;border-radius:999px;padding:4px 8px;gap:10px"><span class="b18">18+</span><svg class="ic"><use href="#i-globe"/></svg><svg class="ic"><use href="#i-moon"/></svg></span></div>
+<span class="ann rel" style="align-self:flex-start">Opened Task Logs while signed in and landed here, with no message<i class="pin">1</i></span>
+<div class="bd" style="font-size:52px;line-height:1">Sign in</div>
+<div style="font-size:12.5px;color:#d9c7d1"><span class="rel xo">Your SpicyLab API account is separate from your SpicyLab app account.<i class="pin">2</i></span></div>
+<div class="g2"><span class="bol" style="justify-content:center;height:36px">G&nbsp; Google</span><span class="bol" style="justify-content:center;height:36px">GitHub</span></div>
+<div class="xs" style="text-align:center;color:#a8939f">or sign in with email</div>
+<span class="b" style="font-size:12px">Username or Email</span><div class="fld"><svg class="ic s"><use href="#i-user"/></svg>you@example.com</div>
+<div class="row sp"><span class="b" style="font-size:12px">Password</span><span class="xs" style="color:#f9a8d4;text-decoration:underline">Forgot password?</span></div><div class="fld"><svg class="ic s"><use href="#i-lock"/></svg>••••••••</div>
+<div class="cfb rel xo"><span class="row"><span style="width:18px;height:18px;border-radius:50%;border:2px dotted #22c55e"></span>Verifying...</span><span class="xs b" style="color:#f6821f">CLOUDFLARE</span><i class="pin">3</i></div>
+<span class="bpk" style="justify-content:center;height:40px">Sign in</span>
+<span class="xs" style="color:#d9c7d1">New here? Your account is created the first time you sign in.<br>By continuing, you confirm you're 18 or older.</span>
+</div>
+<div class="sir"><span class="mbadge" style="align-self:flex-start">AI Application Infrastructure Foundation</span><div class="bd" style="font-size:42px;line-height:1.05">Unified API Gateway for<br><i class="it2">Vast Range of AI Models</i></div><div class="ph" style="--h:340;flex:1;border-radius:18px;filter:blur(.5px)">blurred preview</div><div class="code">POST /v1/chat/completions · 200 OK</div></div>
+</div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/sign-in?next=/console/task-logs"><div class="vp"><div class="scr">
+<div class="si">
+<div class="sil">
+<div class="row sp"><span class="lgw" style="border:1px solid #3a1a2b;border-radius:999px;padding:6px 12px"><span class="lgm">S</span>Spicylab API</span><span class="row" style="border:1px solid #3a1a2b;border-radius:999px;padding:4px 8px;gap:10px"><span class="b18">18+</span><svg class="ic"><use href="#i-globe"/></svg><svg class="ic"><use href="#i-moon"/></svg></span></div>
+<div class="note rel ok"><i class="pin g">1</i><svg class="ic"><use href="#i-info"/></svg>Your session expired. Sign in to go back to Task logs.</div>
+<div class="bd" style="font-size:52px;line-height:1">Sign in</div>
+<div style="font-size:12.5px;color:#d9c7d1"><span class="rel ok">You can use your SpicyLab app login here. Your app coins and your API balance stay separate.<i class="pin g">2</i></span></div>
+<div class="g2"><span class="bol" style="justify-content:center;height:36px">G&nbsp; Google</span><span class="bol" style="justify-content:center;height:36px">GitHub</span></div>
+<div class="xs" style="text-align:center;color:#a8939f">or sign in with email</div>
+<span class="b" style="font-size:12px">Username or email</span><div class="fld"><svg class="ic s"><use href="#i-user"/></svg>you@example.com</div>
+<div class="row sp"><span class="b" style="font-size:12px">Password</span><span class="xs" style="color:#f9a8d4;text-decoration:underline">Forgot password?</span></div><div class="fld"><svg class="ic s"><use href="#i-lock"/></svg>••••••••</div>
+<div class="row xs rel ok" style="color:#a8939f;padding:2px 0"><svg class="ic s okc"><use href="#i-check"/></svg>Human check passed · Cloudflare<i class="pin g">3</i></div>
+<span class="bpk" style="justify-content:center;height:40px">Sign in and continue</span>
+<span class="xs" style="color:#d9c7d1">New here? Your account is created the first time you sign in.<br>By continuing, you confirm you're 18 or older.</span>
+</div>
+<div class="sir"><span class="mbadge" style="align-self:flex-start">Image &amp; video API</span><div class="bd" style="font-size:42px;line-height:1.05">One API for<br><i class="it2">AI images and video</i></div><div class="ph" style="--h:340;flex:1;border-radius:18px">preview</div><div class="code">POST /spicylab/v1/images · queued</div></div>
+</div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>While signed in, opening Task Logs, Profile or Security showed this screen with no explanation. Template pages showed "Sign in" too, even though /create showed the balance and username. The session seems to drop between pages.</span></li>
+<li><i class="n">2</i><span>It says the API account is separate from the SpicyLab app account, but the audit log shows sign-ins "via spicylab_app". Customers can't tell which login to use.</span></li>
+<li><i class="n">3</i><span>The light-grey Cloudflare box breaks the dark design, right above the main button.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>The session holds on every page (a dev fix). If it really expires, a banner says so and signing in returns you to the page you wanted.</span></li>
+<li><i class="n">2</i><span>The copy says what's shared (the login) and what's separate (coins vs API balance). Confirm with your dev team which logins work before using this wording.</span></li>
+<li><i class="n">3</i><span>The check runs in a slim dark line, or invisibly, so it doesn't interrupt the form.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 9 HOME HERO ============ -->
+<section class="sec band" id="hero"><div class="wrap">
+<div class="sh"><div><p class="crumb">Public · / (top of the home page)</p><h2>Home hero and stats</h2><p class="sum">The first thing visitors read promotes chat tools, mentions the open-source project, and shows numbers the rest of the site contradicts.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/"><div class="vp"><div class="scr">
+<div class="mk">
+<div class="mnav-slot" data-v="old" data-act="Home" data-badge="1" data-pins="Console:1"></div>
+<div class="hero">
+<div class="col" style="gap:10px">
+<span class="mbadge" style="align-self:flex-start">AI Application Infrastructure Foundation</span>
+<div class="bd" style="font-size:46px;line-height:1.02">Unified API Gateway for<br><span class="rel xo" style="display:inline-block"><i class="it2" style="font-size:60px">Vast Range of AI Models</i><i class="pin">2</i></span></div>
+<p style="margin:0;font-size:15px;color:#e5d3dc;max-width:620px">Access a vast selection of models via a standard, unified API protocol. Power AI applications, manage digital assets, and connect the Future.</p>
+<div class="row"><span class="bpk rel xo">Go to Dashboard →<i class="pin">1</i></span><span class="bol"><svg class="ic s"><use href="#i-book"/></svg>Docs</span></div>
+<div style="border-top:1px solid #3a1a2b;padding-top:8px"><i class="bd" style="font-size:14px">Supported applications</i><div class="xs rel xo" style="color:#d6c3cd;margin:4px 0 6px">Supports one-click configuration and perfectly adapts to NewAPI multi-protocol configuration.<i class="pin">3</i></div><div class="row"><span class="bol" style="height:26px;font-size:11px">Cherry Studio</span><span class="bol" style="height:26px;font-size:11px">CC Switch</span><span class="bol" style="height:26px;font-size:11px">··· More Apps</span></div></div>
+</div>
+<div class="demo">
+<div class="dh"><span class="dots"><i style="background:#ef4444"></i><i style="background:#eab308"></i><i style="background:#22c55e"></i></span><span class="rel xo" style="background:#14070f;border-radius:6px;padding:3px 8px"><span style="color:#f472b6">POST</span> /v1/images/generations<i class="pin">4</i></span><span style="margin-left:auto;color:#4ade80">● 200 OK</span></div>
+<div class="row xs" style="gap:14px;padding:0 12px 6px;color:#d6c3cd"><b style="color:#fff">● Text to image</b><span>● Text to video</span><span>● Image to video</span></div>
+<div class="ph" style="--h:200;height:320px">image placeholder<span class="lbl" style="left:8px;bottom:8px">spicy-image-1-pro</span></div>
+<div class="code" style="margin:8px;border-radius:10px">{ "id": "img_7c1e", "status": "succeeded",<br>&nbsp;&nbsp;"url": ".../img_7c1e.webp", "usage": { "images": 1 } }</div>
+</div>
+</div>
+<div class="ribbon">&nbsp;Spicy Verse 3.0 ✦ Spicy Verse 2.2 ♥ Spicy Verse ImagEdit 3.0 ✦ Spicy Verse 3.0 ✦ Spicy Verse 2.2</div>
+<div class="stats rel xo" style="margin:10px 24px"><i class="pin">5</i>
+<div><b style="color:#e8c989">50+</b><span>upstream services integrated</span></div>
+<div><b style="color:#fbcfe8">100+</b><span>model billing support</span></div>
+<div><b style="color:#f0509a">50+</b><span>compatible API routes</span></div>
+<div><b style="color:#c4b5fd">10+</b><span>scheduling controls</span></div>
+</div>
+</div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/"><div class="vp"><div class="scr">
+<div class="mk">
+<div class="mnav-slot" data-v="new" data-act="Home" data-pins="Console:g1"></div>
+<div class="hero">
+<div class="col" style="gap:10px">
+<span class="mbadge" style="align-self:flex-start">Image &amp; video API</span>
+<div class="bd" style="font-size:46px;line-height:1.02">One API for<br><span class="rel ok" style="display:inline-block"><i class="it2" style="font-size:60px">AI images and video</i><i class="pin g">2</i></span></div>
+<p style="margin:0;font-size:15px;color:#e5d3dc;max-width:620px">Generate images and videos from your own app with the same models as SpicyLab. Submit a task, get a task_id back at once, and read the result when it's ready.</p>
+<div class="row"><span class="bpk">Open console →</span><span class="bol"><svg class="ic s"><use href="#i-book"/></svg>Read the docs</span></div>
+<div style="border-top:1px solid #3a1a2b;padding-top:8px"><i class="bd" style="font-size:14px">Works with any HTTP client</i><div class="code row sp rel ok" style="margin-top:6px"><span><span style="color:#f472b6">POST</span> https://n***router.spicylab.ai/spicylab/v1/images</span><svg class="ic s"><use href="#i-copy"/></svg><i class="pin g">3</i></div></div>
+</div>
+<div class="demo">
+<div class="dh"><span class="dots"><i style="background:#ef4444"></i><i style="background:#eab308"></i><i style="background:#22c55e"></i></span><span class="rel ok" style="background:#14070f;border-radius:6px;padding:3px 8px"><span style="color:#f472b6">POST</span> /spicylab/v1/images<i class="pin g">4</i></span><span style="margin-left:auto;color:#4ade80">● 200 OK</span></div>
+<div class="row xs" style="gap:14px;padding:0 12px 6px;color:#d6c3cd"><b style="color:#fff">● Text to image</b><span>● Image edit</span><span>● Image to video</span></div>
+<div class="ph" style="--h:200;height:320px">image placeholder<span class="lbl" style="left:8px;bottom:8px">spicylab-t2i</span></div>
+<div class="code" style="margin:8px;border-radius:10px">{ "task_id": "task_9f3a1c...", "status": "queued",<br>&nbsp;&nbsp;"created_at": 1793846000 }</div>
+</div>
+</div>
+<div class="ribbon">&nbsp;Spicy Verse 3.0 ✦ Spicy Verse 2.2 ♥ Spicy Verse ImagEdit 3.0 ✦ Spicy Verse 3.0 ✦ Spicy Verse 2.2</div>
+<div class="stats rel ok" style="margin:10px 24px"><i class="pin g">5</i>
+<div><b style="color:#e8c989">7</b><span>models, all listed with prices</span></div>
+<div><b style="color:#fbcfe8">2</b><span>outputs: images and video</span></div>
+<div><b style="color:#f0509a">$0.08</b><span>per basic image</span></div>
+<div><b style="color:#c4b5fd">$0</b><span>for a task that fails</span></div>
+</div>
+</div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>The nav says "Console", the button says "Go to Dashboard", and inside it's "Overview" and "Dashboard": three names for one place.</span></li>
+<li><i class="n">2</i><span>The headline is missing a word: "for Vast Range" should be "for a vast range".</span></li>
+<li><i class="n">3</i><span>"Supported applications" names chat tools (Cherry Studio, CC Switch) and mentions "NewAPI", the open-source project the site is built on.</span></li>
+<li><i class="n">4</i><span>The demo calls POST /v1/images/generations with "spicy-image-1-pro". Neither that endpoint nor that model appears in your docs or model list.</span></li>
+<li><i class="n">5</i><span>"100+ model billing support" and "50+ upstream services", while Model Square lists 7 models. The numbers are vague and don't match.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>One name everywhere, "Console", and the button says "Open console".</span></li>
+<li><i class="n">2</i><span>The headline is rewritten: "One API for AI images and video".</span></li>
+<li><i class="n">3</i><span>"Works with any HTTP client" shows the real endpoint in one copyable line.</span></li>
+<li><i class="n">4</i><span>The demo uses the documented endpoint and a real model (spicylab-t2i).</span></li>
+<li><i class="n">5</i><span>The stats are facts the site already states: 7 models, images and video, $0.08 per basic image, and failed tasks cost nothing.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 10 HOME STEPS ============ -->
+<section class="sec band" id="steps"><div class="wrap">
+<div class="sh"><div><p class="crumb">Public · / ("Three steps to get started")</p><h2>Home: how it works</h2><p class="sum">The steps describe the admin side and chat routing, not what a customer actually does, and the section ends with no button.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/#how-it-works"><div class="vp"><div class="scr">
+<div class="mk" style="padding-top:18px">
+<div style="text-align:center"><span class="mbadge">How it works</span><div class="bd" style="font-size:50px;margin:10px 0 12px">Three steps to get started</div></div>
+<div class="steps">
+<div><div class="rel xo" style="display:inline-block;padding:0 10px"><div class="num">1</div><div class="cir"><svg class="ic"><use href="#i-gear"/></svg></div><i class="pin">3</i></div><div class="bd" style="font-size:28px">Configure</div><p class="sm rel xo" style="margin:4px 0 0;color:#e5d3dc">Add your API keys, set up channels and configure access permissions<i class="pin">1</i></p></div>
+<div><div class="num">2</div><div class="cir"><svg class="ic"><use href="#i-bolt"/></svg></div><div class="bd" style="font-size:28px">Connect</div><p class="sm rel xo" style="margin:4px 0 0;color:#e5d3dc">Connect through OpenAI, Claude, Gemini, and other compatible API routes<i class="pin">2</i></p></div>
+<div><div class="num">3</div><div class="cir"><svg class="ic"><use href="#i-chart"/></svg></div><div class="bd" style="font-size:28px">Monitor</div><p class="sm" style="margin:4px 0 0;color:#e5d3dc">Track usage, costs and performance with real-time analytics</p></div>
+</div>
+<div style="text-align:center;padding:4px 0 18px"><span class="ann rel">Section ends here, with no next step<i class="pin">4</i></span></div>
+</div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/#how-it-works"><div class="vp"><div class="scr">
+<div class="mk" style="padding-top:18px">
+<div style="text-align:center"><span class="mbadge">How it works</span><div class="bd" style="font-size:50px;margin:10px 0 12px">Three steps to your first image</div></div>
+<div class="steps">
+<div><div class="rel ok" style="display:inline-block;padding:0 10px"><div class="num f">1</div><i class="pin g">3</i></div><div class="bd" style="font-size:28px">Create a key</div><p class="sm rel ok" style="margin:4px 0 0;color:#e5d3dc">Make an API key in the console and keep it on your server.<i class="pin g">1</i></p></div>
+<div><div class="num f">2</div><div class="bd" style="font-size:28px">Send a task</div><p class="sm rel ok" style="margin:4px 0 0;color:#e5d3dc"><span class="mono xs" style="background:#2d1322;border-radius:4px;padding:1px 5px">POST /spicylab/v1/images</span><br>You get a task_id back at once.<i class="pin g">2</i></p></div>
+<div><div class="num f">3</div><div class="bd" style="font-size:28px">Get the result</div><p class="sm" style="margin:4px 0 0;color:#e5d3dc">Poll the task, or have a webhook tell you when it's ready.</p></div>
+</div>
+<div class="row rel ok" style="justify-content:center;padding:4px 0 18px;width:max-content;margin:0 auto 14px"><span class="bpk">Create your API key</span><span class="bol">Quickstart</span><i class="pin g">4</i></div>
+</div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>"Set up channels and configure access permissions" describes the admin side. A customer just creates a key.</span></li>
+<li><i class="n">2</i><span>"Connect through OpenAI, Claude, Gemini" describes chat routing, not your image and video tasks.</span></li>
+<li><i class="n">3</i><span>A big numeral, an icon and a title say the same thing three times per step.</span></li>
+<li><i class="n">4</i><span>The section ends without a button, so interested visitors have nowhere to go.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>Step 1 is what customers actually do: create a key and keep it on the server.</span></li>
+<li><i class="n">2</i><span>Steps 2 and 3 follow the task flow from your docs: send a task, then poll or use a webhook.</span></li>
+<li><i class="n">3</i><span>Numeral and title only; the icons are gone.</span></li>
+<li><i class="n">4</i><span>It ends with "Create your API key" and "Quickstart".</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 11 MODELS ============ -->
+<section class="sec band" id="models"><div class="wrap">
+<div class="sh"><div><p class="crumb">Public · /pricing ("Model Square")</p><h2>Models and pricing</h2><p class="sum">Customers come here to compare prices. Instead they find raw billing formulas, wrong categories, empty metrics and no descriptions.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/pricing"><div class="vp"><div class="scr">
+<div class="nv">
+<div class="mnav-slot" data-v="navy" data-act="Model Square"></div>
+<div style="text-align:center;padding:4px 0 10px"><div style="font-size:40px;font-weight:700">Model Square</div><div class="sm rel xo" style="display:inline-block;color:#c7cae0;margin-top:4px">This site currently has 7 models enabled<i class="pin">1</i></div><div class="xs mut">Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.</div></div>
+<div style="display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;padding:0 60px 20px">
+<div class="flt">
+<div class="row sp"><b>Filter</b><span class="xs mut">↺ Reset</span></div>
+<h6>Groups</h6><div class="row wr" style="gap:4px"><span class="chip on">All Groups</span><span class="chip">default ×1</span></div>
+<h6>Pricing Type</h6><div class="row wr" style="gap:4px"><span class="chip on">All Models <i>7</i></span><span class="chip">Token-based <i>0</i></span><span class="chip">Per Request <i>0</i></span><span class="chip">Task billing <i>7</i></span></div>
+<h6>Endpoint Type</h6><div class="row wr rel xo" style="gap:4px"><i class="pin">2</i><span class="chip on">All Types <i>7</i></span><span class="chip">Chat <i>7</i></span><span class="chip">Response <i>0</i></span><span class="chip">Anthropic <i>0</i></span><span class="chip">Gemini <i>0</i></span><span class="chip">Rerank <i>0</i></span><span class="chip">Image <i>0</i></span><span class="chip">Embeddings <i>0</i></span><span class="chip">Video <i>0</i></span></div>
+</div>
+<div class="col">
+<div class="cc row sp" style="padding:8px 10px"><span class="sm"><b>7</b> models</span><div class="row"><span class="row rel xo"><span class="seg"><span class="on">Standard</span><span>Recharge</span></span><span class="seg"><span class="on">/1M</span><span>/1K</span></span><i class="pin">3</i></span><span class="btn">⇅ Name</span></div></div>
+<div class="g3">
+<div class="mcard"><div class="row"><span class="mav">S</span><b class="mono" style="font-size:11.5px">spicylab-i2v-sv30</b><svg class="ic s" style="margin-left:auto"><use href="#i-copy"/></svg></div><span class="mut rel xo" style="align-self:flex-start">No description available.<i class="pin">4</i></span><span class="org">Task billing</span><span class="org" style="font-size:12px">Special billing expression</span><span class="mono rel xo" style="font-size:9.5px;color:#a5a8bf;word-break:break-all">u("resolution") == "1080p" ? tier("1080p", u("seconds") * (0.4 + (u("sound") ? 0.05 : 0))) : tier("base", u("seconds") * (0.2 + (u("sound") ? 0.05 : 0)))<i class="pin">5</i></span><span class="xs mut">Groups <b style="color:#fff">default</b> &nbsp; Endpoints <b style="color:#fff">openai</b></span><div class="row sp xs mut rel xo" style="border-top:1px solid #1f2238;padding-top:6px"><span>Status —</span><span>Lat. –s</span><span>TPS –t/s</span><b style="color:#fff">Details ›</b><i class="pin">6</i></div></div>
+<div class="mcard"><div class="row"><span class="mav">S</span><b class="mono" style="font-size:11.5px">spicylab-i2v-sv22</b><svg class="ic s" style="margin-left:auto"><use href="#i-copy"/></svg></div><span class="mut">No description available.</span><span class="org">Task billing</span><span class="mut">Video generation unit price</span><span class="mono" style="font-size:12px;color:#fff">$0.1 <span class="mut xs">/ s</span></span><span class="xs mut">480p 5s ≈ $0.5</span><span class="xs mut">Groups <b style="color:#fff">default</b> &nbsp; Endpoints <b style="color:#fff">openai</b></span><div class="row sp xs mut" style="border-top:1px solid #1f2238;padding-top:6px"><span>Status —</span><span>Lat. –s</span><span>TPS –t/s</span><b style="color:#fff">Details ›</b></div></div>
+<div class="mcard"><div class="row"><span class="mav">S</span><b class="mono" style="font-size:11.5px">spicylab-image-sv22</b><svg class="ic s" style="margin-left:auto"><use href="#i-copy"/></svg></div><span class="mut">No description available.</span><span class="org">Task billing</span><span class="mut">Image generation unit price</span><span class="mono" style="font-size:12px;color:#fff">$0.12 <span class="mut xs">/ image</span></span><span class="xs mut">1 image 480p ≈ $0.12</span><span class="xs mut">Groups <b style="color:#fff">default</b> &nbsp; Endpoints <b style="color:#fff">openai</b></span><div class="row sp xs mut" style="border-top:1px solid #1f2238;padding-top:6px"><span>Status —</span><span>Lat. –s</span><span>TPS –t/s</span><b style="color:#fff">Details ›</b></div></div>
+</div>
+</div>
+</div>
+</div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/models"><div class="vp"><div class="scr">
+<div class="mk">
+<div class="mnav-slot" data-v="new" data-act="Models"></div>
+<div style="padding:8px 60px 14px" class="row sp"><div><div class="bd" style="font-size:44px;line-height:1.05">Models</div><div class="sm rel ok" style="display:inline-block;color:#e5d3dc;margin-top:4px">7 models for images and video, paid per image or per second from your API balance.<i class="pin g">1</i></div></div><span class="inp" style="width:200px;background:#1a0b14;border-color:#3e1a2c"><svg class="ic s"><use href="#i-search"/></svg>Search models</span></div>
+<div class="col" style="padding:0 60px 14px;gap:8px"><div class="row wr rel ok" style="gap:5px;align-self:flex-start"><i class="pin g">2</i><span class="chip on" style="background:#3a1428;border-color:#7a2a50;color:#fff">All <i>7</i></span><span class="chip">Text to image <i>1</i></span><span class="chip">Image edit <i>2</i></span><span class="chip">Face swap <i>1</i></span><span class="chip">Image to video <i>2</i></span><span class="chip">Templates <i>1</i></span></div><div class="row sp xs" style="color:#d6c3cd"><span class="rel ok">Prices per image or per second of video<i class="pin g">3</i></span><span>Sort: Price ▾</span></div></div>
+<div class="g3" style="padding:0 60px 20px;gap:16px">
+<div class="mcard2"><div class="row"><span class="mav" style="background:#2d1322;color:#f9a8d4"><svg class="ic s"><use href="#i-vid"/></svg></span><div><b style="font-size:12px;color:#fff">Spicy Verse 3.0 Image to Video</b><div class="mono xs" style="color:#bfa9b6">spicylab-i2v-sv30</div></div></div><span class="tag rel ok" style="align-self:flex-start">Image to video<i class="pin g">4</i></span><span>Turns one still image into a short clip, with optional sound.</span>
+<div class="rel ok"><table class="ptbl"><tr><td>720p</td><td>$0.20 / s</td></tr><tr><td>1080p</td><td>$0.40 / s</td></tr><tr><td>Sound</td><td>+ $0.05 / s</td></tr></table><i class="pin g">5</i></div>
+<span class="xs" style="color:#bfa9b6">5 s at 720p ≈ $1.00</span><span class="xs rel ok" style="color:#8f7a86;align-self:flex-start">Speed and uptime show once there's data.<i class="pin g">6</i></span><div class="row"><span class="bol" style="height:26px;font-size:11px">Details</span><span class="bol" style="height:26px;font-size:11px"><svg class="ic s"><use href="#i-copy"/></svg>Copy id</span></div></div>
+<div class="mcard2"><div class="row"><span class="mav" style="background:#2d1322;color:#f9a8d4"><svg class="ic s"><use href="#i-img"/></svg></span><div><b style="font-size:12px;color:#fff">Spicy Verse 2.2 Image Edit</b><div class="mono xs" style="color:#bfa9b6">spicylab-image-sv22</div></div></div><span class="tag" style="align-self:flex-start">Image edit</span><span>Edits a photo from a written instruction. Takes 1 to 3 input images.</span><table class="ptbl"><tr><td>480p</td><td>$0.12 / image</td></tr></table><span class="xs" style="color:#bfa9b6">4 images ≈ $0.48</span><div class="row" style="margin-top:auto"><span class="bol" style="height:26px;font-size:11px">Details</span><span class="bol" style="height:26px;font-size:11px"><svg class="ic s"><use href="#i-copy"/></svg>Copy id</span></div></div>
+<div class="mcard2"><div class="row"><span class="mav" style="background:#2d1322;color:#f9a8d4"><svg class="ic s"><use href="#i-vid"/></svg></span><div><b style="font-size:12px;color:#fff">Spicy Verse 2.2 Image to Video</b><div class="mono xs" style="color:#bfa9b6">spicylab-i2v-sv22</div></div></div><span class="tag" style="align-self:flex-start">Image to video</span><span>Animates a still image at 480p.</span><table class="ptbl"><tr><td>480p</td><td>$0.10 / s</td></tr></table><span class="xs" style="color:#bfa9b6">5 s at 480p ≈ $0.50</span><div class="row" style="margin-top:auto"><span class="bol" style="height:26px;font-size:11px">Details</span><span class="bol" style="height:26px;font-size:11px"><svg class="ic s"><use href="#i-copy"/></svg>Copy id</span></div></div>
+</div>
+<div class="xs" style="color:#8f7a86;padding:0 60px 16px">Model names and descriptions are suggestions. Prices are from your live model list.</div>
+</div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>"This site currently has 7 models enabled" reads like an admin status line.</span></li>
+<li><i class="n">2</i><span>All 7 models are filed under "Chat", while "Image" and "Video" show 0. The list also offers Anthropic, Gemini, Rerank and Embeddings, all at 0.</span></li>
+<li><i class="n">3</i><span>Standard/Recharge and /1M or /1K are token-pricing switches that do nothing for per-image and per-second prices.</span></li>
+<li><i class="n">4</i><span>Every card says "No description available." and uses the same "S" icon.</span></li>
+<li><i class="n">5</i><span>Two models (i2v-sv30 and the template model) show a raw billing formula instead of a price.</span></li>
+<li><i class="n">6</i><span>Status, latency and TPS show only dashes on every card.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>A customer-facing intro says what the models do and how they're billed.</span></li>
+<li><i class="n">2</i><span>Filters group models by what they make, with correct counts. Filters with no models are removed.</span></li>
+<li><i class="n">3</i><span>The token switches are gone; prices show per image or per second, sortable by price.</span></li>
+<li><i class="n">4</i><span>Each card has a readable name, the model id, a type badge, a matching icon and a one-line description.</span></li>
+<li><i class="n">5</i><span>The formula becomes a small price table (720p, 1080p, sound extra) with an example cost.</span></li>
+<li><i class="n">6</i><span>Empty metrics stay hidden until there's data.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 12 RANKINGS ============ -->
+<section class="sec band" id="rankings"><div class="wrap">
+<div class="sh"><div><p class="crumb">Public · /rankings</p><h2>Rankings</h2><p class="sum">A public page made entirely of "no data" messages, ranking text-model tokens.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/rankings"><div class="vp"><div class="scr">
+<div class="nv">
+<div class="mnav-slot" data-v="navy" data-act="Rankings"></div>
+<div style="padding:8px 60px 22px" class="col">
+<div style="font-size:36px;font-weight:700">Rankings</div><div class="sm mut">Discover the most-used models and rising vendors on the platform, updated from live usage data.</div>
+<div class="row sm" style="gap:18px;border-bottom:1px solid #1b1e33;padding-bottom:6px;color:#a5a8bf"><span>Today</span><b style="color:#fff;border-bottom:2px solid #fff;padding-bottom:4px">Week</b><span>Month</span><span>Year</span></div>
+<div class="cc">
+<div class="row sp pad"><div><span class="row ct2"><svg class="ic" style="color:#c084fc"><use href="#i-chart"/></svg>Top Models</span><span class="xs mut">Weekly token usage by model across the past few weeks</span></div><div class="rel xo" style="text-align:right"><b class="big">0</b><div class="xs mut">TOKENS</div><i class="pin">2</i></div></div>
+<div class="pe sm mut rel" style="height:200px;display:grid;place-items:center"><span class="rel xo">No history data available<i class="pin">1</i></span></div>
+<div class="pad" style="border-top:1px solid #1b1e33"><span class="ct2">LLM Leaderboard</span><div class="xs mut">Compare the most popular models on the platform</div><div style="text-align:center;padding:14px"><span class="sm mut rel xo">No models match the selected filters<i class="pin">3</i></span></div></div>
+</div>
+<div class="cc"><div class="pad"><span class="row ct2"><svg class="ic" style="color:#c084fc"><use href="#i-pulse"/></svg>Market Share</span><span class="xs mut">Token share by model author across the past few weeks</span></div><div style="text-align:center;padding:16px" class="sm mut">No history data available</div><div class="pad" style="border-top:1px solid #1b1e33"><b>By model author</b><div class="xs mut">Vendors ranked by aggregated token volume</div><div style="text-align:center;padding:10px" class="sm mut">No vendor data available</div></div></div>
+</div>
+</div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/rankings"><div class="vp"><div class="scr">
+<div class="mk">
+<div class="mnav-slot" data-v="new" data-act="Rankings" data-extra="Rankings"></div>
+<div style="padding:8px 60px 22px" class="col">
+<div class="bd" style="font-size:44px;line-height:1.05">Rankings</div><div class="sm" style="color:#e5d3dc">Most-used models on Spicylab API, counted in runs.</div>
+<div class="row sm" style="gap:18px;border-bottom:1px solid #3a1a2b;padding-bottom:6px;color:#d6c3cd"><span>Today</span><b style="color:#fff;border-bottom:2px solid #ec4899;padding-bottom:4px">Week</b><span>Month</span></div>
+<div class="mcard2 rel ok" style="gap:9px"><i class="pin g">1</i>
+<div class="row sp"><b class="rel ok" style="color:#fff;font-size:12.5px">Most used this week<i class="pin g">2</i></b><span class="xs" style="color:#bfa9b6">Share of runs</span></div>
+<div class="row"><b style="width:14px">1</b><span style="width:200px">Spicy Verse Text to Image</span><span class="bar" style="background:#2d1322"><i style="width:62%;background:#ec4899"></i></span><span class="mono xs" style="width:34px;text-align:right">62%</span></div>
+<div class="row"><b style="width:14px">2</b><span style="width:200px">Spicy Verse ImagEdit 3.0</span><span class="bar" style="background:#2d1322"><i style="width:18%;background:#ec4899"></i></span><span class="mono xs" style="width:34px;text-align:right">18%</span></div>
+<div class="row"><b style="width:14px">3</b><span style="width:200px">Spicy Verse 3.0 Image to Video</span><span class="bar" style="background:#2d1322"><i style="width:11%;background:#ec4899"></i></span><span class="mono xs" style="width:34px;text-align:right">11%</span></div>
+<div class="row"><b style="width:14px">4</b><span style="width:200px">Face swap</span><span class="bar" style="background:#2d1322"><i style="width:6%;background:#ec4899"></i></span><span class="mono xs" style="width:34px;text-align:right">6%</span></div>
+<div class="row"><b style="width:14px">5</b><span style="width:200px">Templates</span><span class="bar" style="background:#2d1322"><i style="width:3%;background:#ec4899"></i></span><span class="mono xs" style="width:34px;text-align:right">3%</span></div>
+<span class="xs" style="color:#8f7a86">Sample numbers</span>
+</div>
+<div class="mcard2 row sp rel ok"><i class="pin g">3</i><span>Video models: no runs yet this week.</span><span class="lnk">Browse models ›</span></div>
+</div>
+</div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>The whole public page is empty: four separate "no data" messages.</span></li>
+<li><i class="n">2</i><span>It ranks text-model tokens ("0 TOKENS", "LLM Leaderboard", "token share by model author"), not image and video use.</span></li>
+<li><i class="n">3</i><span>It says "No models match the selected filters", but the page has no filters.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>Take Rankings out of the nav until there's a week of real usage. When it comes back, it leads with one clear list.</span></li>
+<li><i class="n">2</i><span>Models are ranked by runs: images generated and video tasks.</span></li>
+<li><i class="n">3</i><span>An empty state only appears where it's true, with a link to Models.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 13 DOCS ============ -->
+<section class="sec band" id="docs"><div class="wrap">
+<div class="sh"><div><p class="crumb">Public · /docs</p><h2>Docs</h2><p class="sum">The writing is clear, but the layout gets in the way: words break mid-word in tables, there's no Copy button, and prices and endpoints don't match the rest of the site.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/docs#images"><div class="vp"><div class="scr">
+<div class="nv">
+<div class="mnav-slot" data-v="navy" data-act="Docs"></div>
+<div style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;padding:10px 70px 26px">
+<div class="dsb rel xo" style="align-self:start"><i class="pin">1</i><span class="h">API DOCUMENTATION</span><span>Introduction</span><span>Authentication</span><span>Quickstart</span><span>Images</span><span>Videos</span><span>Templates</span><span>Tasks</span><span>Webhooks</span><span class="rel xo">Idempotency<i class="pin">2</i></span><span>Errors and limits</span><span>Current prices</span><span style="margin-top:6px">Template catalogue</span></div>
+<div class="col" style="max-width:780px">
+<div style="font-size:17px;font-weight:700;color:#fff">Images</div>
+<span class="cd rel xo" style="align-self:flex-start">POST /spicylab/v1/images<i class="pin">7</i></span>
+<table class="dtbl"><tr><th style="width:84px">Field</th><th style="width:50px">Type</th><th class="rel xo"><i class="pin">3</i></th></tr>
+<tr><td><span class="cd">model</span></td><td>string</td><td>Required. See the models below.</td></tr>
+<tr><td><span class="cd">prompt</span></td><td>string</td><td>What to make or change. Required, except for face swap, which takes none.</td></tr>
+<tr><td><span class="cd">n</span></td><td class="rel xo">intege<br>r<i class="pin">4</i></td><td>How many images, 1 to 4 (face swap: 1). Default 1. Each is charged.</td></tr>
+<tr><td><span class="cd">aspect_rati<br>o</span></td><td>string</td><td>As the model allows. Default: the model's first.</td></tr></table>
+<div class="dcode rel xo"><i class="pin">5</i>curl https://n***router.spicylab.ai/spicylab/v1/images \
+  -H "Authorization: Bearer $SPICYLAB_API_KEY" \
+  -d '{ "model": "spicylab-t2i", "resolution": "720p" }'</div>
+<b style="color:#fff;margin-top:4px">Current prices</b>
+<div class="rel"><table class="dtbl"><tr><th>Task</th><th>Price</th><th>Unit</th></tr><tr><td>Basic image generation <span class="mono xs mut">spicylab-t2i</span></td><td>$0.08</td><td>Per image</td></tr><tr><td>Standard video (720P) <span class="mono xs mut">spicylab-i2v-sv30</span></td><td>$0.20</td><td>Per second</td></tr><tr class="xo" style="outline-offset:-2px"><td>Template <span class="mono xs mut">spicylab-template</span></td><td>$0.55</td><td>Per task</td></tr></table><i class="pin" style="top:auto;bottom:18px">6</i></div>
+</div>
+</div>
+</div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/docs#images"><div class="vp"><div class="scr">
+<div class="mk">
+<div class="mnav-slot" data-v="new" data-act="Docs"></div>
+<div style="display:grid;grid-template-columns:220px minmax(0,1fr) 210px;gap:32px;padding:10px 70px 26px">
+<div class="dsb rel ok" style="align-self:start;color:#d6c3cd"><i class="pin g">1</i><span class="h" style="color:#a8939f">API documentation</span><span>Introduction</span><span>Authentication</span><span>Quickstart</span><span style="background:#3a1428;color:#fff;font-weight:600">Images</span><span>Videos</span><span>Templates</span><span>Tasks</span><span>Webhooks</span><span class="rel ok">Retrying safely<i class="pin g">2</i></span><span>Errors and limits</span><span>Current prices</span></div>
+<div class="col">
+<div class="row sp"><div class="bd" style="font-size:24px;color:#fff">Images</div><span class="cd rel ok" style="background:#2d1322;color:#f9a8d4">POST /spicylab/v1/images<i class="pin g">7</i></span></div>
+<table class="dtbl" style="border-color:#3e1a2c"><tr><th style="background:#2a1020;border-color:#3e1a2c">Field</th><th style="background:#2a1020;border-color:#3e1a2c">Type</th><th class="rel ok" style="background:#2a1020;border-color:#3e1a2c">Description<i class="pin g">3</i></th></tr>
+<tr><td style="border-color:#3e1a2c;white-space:nowrap"><span class="cd" style="background:#2d1322">model</span></td><td style="border-color:#3e1a2c">string</td><td style="border-color:#3e1a2c">Required. See the models below.</td></tr>
+<tr><td style="border-color:#3e1a2c;white-space:nowrap"><span class="cd" style="background:#2d1322">n</span></td><td style="border-color:#3e1a2c;white-space:nowrap" class="rel ok">integer<i class="pin g">4</i></td><td style="border-color:#3e1a2c">How many images, 1 to 4 (face swap: 1). Default 1. Each is charged.</td></tr>
+<tr><td style="border-color:#3e1a2c;white-space:nowrap"><span class="cd" style="background:#2d1322">aspect_ratio</span></td><td style="border-color:#3e1a2c">string</td><td style="border-color:#3e1a2c">As the model allows. Default: the model's first.</td></tr></table>
+<div class="rel ok"><i class="pin g">5</i><div class="row sp" style="background:#1a0b14;border:1px solid #3e1a2c;border-bottom:0;border-radius:10px 10px 0 0;padding:5px 8px"><span class="row xs" style="gap:4px"><span class="chip" style="background:#3a1428;border-color:#7a2a50;color:#fff">curl</span><span class="chip">Node</span><span class="chip">Python</span></span><span class="chip"><svg class="ic s"><use href="#i-copy"/></svg>Copy</span></div><div class="dcode" style="border-radius:0 0 10px 10px;background:#14070f;border-color:#3e1a2c">curl https://n***router.spicylab.ai/spicylab/v1/images \
+  -H "Authorization: Bearer $SPICYLAB_API_KEY" \
+  -d '{ "model": "spicylab-t2i", "resolution": "720p" }'</div></div>
+<div class="sbox row sp rel ok" style="background:#1a0b14;border-color:#3e1a2c"><i class="pin g">6</i><span>Prices come from one shared list, used by Docs, Studio and Models.</span><span class="lnk">Current prices ›</span></div>
+</div>
+<div class="dsb" style="align-self:start;color:#d6c3cd"><span class="h" style="color:#a8939f">On this page</span><span style="color:#f9a8d4">Request fields</span><span>Models</span><span>Example</span><span>Input images</span></div>
+</div>
+</div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>The sidebar never shows which section you're reading.</span></li>
+<li><i class="n">2</i><span>The sidebar says "Idempotency", but the section heading is "Retrying safely".</span></li>
+<li><i class="n">3</i><span>The third column of every field table has no header.</span></li>
+<li><i class="n">4</i><span>Narrow columns break words in the middle: "intege / r", "aspect_rati / o", "HTT / P", "with_soun / d", "boolea / n".</span></li>
+<li><i class="n">5</i><span>Code blocks have no Copy button and only show curl.</span></li>
+<li><i class="n">6</i><span>Templates cost $0.55 per task here, but $0.05 in the Studio. Image-to-video 2.2 ($0.10/s on Model Square) isn't in this price list at all.</span></li>
+<li><i class="n">7</i><span>Four different endpoints appear across the site: /spicylab/v1/images (docs), /v1/images/generations (home), /v1/chat/completions (sign-in) and "openai" (Model Square).</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>The current section is highlighted, with an "On this page" list on the right.</span></li>
+<li><i class="n">2</i><span>Sidebar labels match the section headings.</span></li>
+<li><i class="n">3</i><span>Every column has a header ("Description").</span></li>
+<li><i class="n">4</i><span>Code names and types never wrap, and the table uses the empty space on the right.</span></li>
+<li><i class="n">5</i><span>Code blocks have curl, Node and Python tabs plus Copy.</span></li>
+<li><i class="n">6</i><span>One price list feeds the docs, the Studio and Model Square. Confirm which template price is right.</span></li>
+<li><i class="n">7</i><span>One endpoint style is used on every page.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 14 ABOUT + FOOTER ============ -->
+<section class="sec band" id="about"><div class="wrap">
+<div class="sh"><div><p class="crumb">Public · /about and the footer on every public page</p><h2>About page and footer</h2><p class="sum">The About page shows a note meant for the admin, and the footer repeats itself without a single link.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/about"><div class="vp"><div class="scr">
+<div class="nv rel" style="padding-bottom:0">
+<div class="rel xo" style="margin:0 4px"><div class="mnav-slot" data-v="navy" data-act="About"></div><i class="pin" style="top:2px;right:2px">3</i></div>
+<div style="text-align:center;padding:22px 20px 22px" class="col">
+<svg class="ic" style="width:46px;height:46px;margin:0 auto;color:#9ca3af"><use href="#i-barrier"/></svg>
+<div style="font-size:18px;font-weight:700;color:#fff">No About Content Set</div>
+<div class="sm rel xo" style="color:#a5a8bf;max-width:440px;margin:0 auto">The administrator has not configured any about content yet. You can set it in the settings page, supporting HTML or URL.<i class="pin">1</i></div>
+<div class="rel xo" style="max-width:420px;margin:6px auto 0;display:flex;flex-direction:column;gap:8px"><i class="pin">2</i><span class="sm">New API Project Repository: <span style="color:#c084fc">https://github.com/QuantumNous/new-api</span></span><span class="sm"><span style="color:#c084fc">NewAPI</span> © 2026 <span style="color:#c084fc">QuantumNous</span> | Based on <span style="color:#c084fc">One API</span> © 2023 <span style="color:#c084fc">JustSong</span></span><span class="sm mut">This project must be used in compliance with the <span style="color:#c084fc">AGPL v3.0 License</span>.</span></div>
+</div>
+<div class="mft" style="background:#0b0508">
+<div class="row"><span class="lgm">S</span><b style="color:#fff">Spicylab</b><span class="pill" style="border-color:#5a2a40;color:#f9a8d4">API</span></div>
+<div class="bd" style="font-style:italic;font-size:14px;margin:6px 0 10px">Powerful API Management Platform</div>
+<div class="row sp rel xo" style="border-top:1px solid #2e1520;padding-top:8px"><i class="pin l">4</i><span>© 2026 <b style="color:#fff">Spicylab API</b>. All rights reserved.</span><span class="rel xo">© 2026 <b style="color:#fff">Spicylab API</b>. All rights reserved. Designed and developed by the project contributors.<i class="pin">5</i></span></div>
+</div>
+</div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/about"><div class="vp"><div class="scr">
+<div class="mk" style="padding-bottom:0">
+<div class="rel ok" style="margin:0 4px"><div class="mnav-slot" data-v="new" data-act="About"></div><i class="pin g" style="top:2px;right:2px">3</i></div>
+<div style="padding:16px 80px 24px" class="col rel">
+<div class="bd" style="font-size:44px;line-height:1.05">About Spicylab API</div>
+<p class="rel ok" style="margin:0;font-size:12.5px;color:#e5d3dc;max-width:520px">Generate images and videos from your own app with the same models as SpicyLab. Every generation is a task: submit it, get a task_id back, and read the result when it's ready.<i class="pin g">1</i></p>
+<div class="g3 mt">
+<div class="mcard2"><b style="color:#fff">Pay per task</b><span>Each task is paid from your API balance, in USD. A task that fails costs nothing.</span></div>
+<div class="mcard2"><b style="color:#fff">Adults only</b><span>Accounts are for adults only. Content involving minors, or real people without their consent, is not allowed.</span></div>
+<div class="mcard2"><b style="color:#fff">A real person answers</b><span>Technical, billing and content questions all go to a real person.</span><span class="bol" style="height:26px;font-size:11px;align-self:flex-start">Contact us</span></div>
+</div>
+</div>
+<div class="mft">
+<div class="cols rel ok"><i class="pin g">5</i>
+<div><div class="row"><span class="lgm">S</span><b style="color:#fff">Spicylab API</b></div><span style="margin-top:6px">Image and video generation API. Adults only (18+).</span></div>
+<div><h5>Product</h5><span>Models</span><span>Studio</span><span>Rankings</span></div>
+<div><h5>Developers</h5><span>Docs</span><span>Quickstart</span><span>Current prices</span></div>
+<div><h5>Company</h5><span>About</span><span>Contact</span></div>
+<div><h5>Legal</h5><span>User agreement</span><span>Privacy policy</span></div>
+</div>
+<div class="row sp rel ok" style="border-top:1px solid #2e1520;padding-top:8px;margin-top:10px"><i class="pin g">4</i><span>© 2026 Spicylab API. All rights reserved.</span><span style="color:#8f7a86">Built on New API · AGPL-3.0</span><i class="pin g" style="right:auto;left:50%">2</i></div>
+</div>
+</div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>Visitors see a note meant for the admin: "The administrator has not configured any about content yet. You can set it in the settings page."</span></li>
+<li><i class="n">2</i><span>The only real content is the open-source project's credits.</span></li>
+<li><i class="n">3</i><span>This page switches to a navy theme with a plain system font, unlike the wine-and-pink home page, and the 18+ badge disappears from the nav.</span></li>
+<li><i class="n">4</i><span>The footer prints the copyright twice.</span></li>
+<li><i class="n">5</i><span>The footer has no links (docs, prices, contact, terms, privacy) and ends with template text: "Designed and developed by the project contributors."</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>A real About page: what the API does, the adults-only rule and how to reach a person. All copy comes from your own docs and FAQ.</span></li>
+<li><i class="n">2</i><span>The open-source credit stays as one small line in the footer.</span></li>
+<li><i class="n">3</i><span>The same theme and header as the home page, 18+ badge included.</span></li>
+<li><i class="n">4</i><span>The copyright appears once.</span></li>
+<li><i class="n">5</i><span>The footer has four link columns. The user agreement and privacy pages already exist as routes in the software.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 15 STUDIO ============ -->
+<section class="sec band" id="studio"><div class="wrap">
+<div class="sh"><div><p class="crumb">Studio · /create</p><h2>Studio and templates</h2><p class="sum">It drops the site navigation, and its categories are batch numbers. The cards don't show what a template produces.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/create"><div class="vp"><div class="scr">
+<div class="st">
+<div class="shd-slot rel xo" data-v="old" style="display:block"><i class="pin" style="top:6px;right:auto;left:330px">1</i></div>
+<div class="stg">
+<div class="stl" style="align-self:start">
+<div class="seg2"><span><svg class="ic s"><use href="#i-vid"/></svg> Video</span><span class="on"><svg class="ic s"><use href="#i-img"/></svg> Image</span></div>
+<div class="sbox" style="min-height:76px">Try "An adult woman laughing on a rooftop bar at 2 a.m., silver slip dress, rain beading on the glass railing…"</div>
+<span class="bol" style="height:28px;font-size:11px;align-self:flex-start;border-color:#3e2434"><svg class="ic s"><use href="#i-img"/></svg>Add a photo</span>
+<div class="row sp xs" style="color:#8f7a86"><span>Drag the corner to resize</span><span>0/1500</span></div>
+<div class="sbox row"><span class="mav" style="background:#7c3aed;color:#fff">S</span><div style="flex:1"><div class="xs">Model, picked for you</div><b style="color:#fff">Spicy Verse Text to Image</b> <span class="tag" style="font-size:9px">Unc*****ed</span></div>›</div>
+<div class="g3" style="gap:6px"><span class="sbox" style="text-align:center">▯ 1:1 ˄</span><span class="sbox" style="text-align:center">≋ ×1 ˄</span><span class="sbox" style="text-align:center">⛶ 480p ˄</span></div>
+<div class="gen dis rel xo"><span><svg class="ic s"><use href="#i-spark"/></svg> Generate</span><b>$0.08</b><i class="pin">5</i></div>
+<div class="row sp xs" style="color:#bfa9b6"><span>Describe what you want first</span><span>$10 ≈ 125 runs like this</span></div>
+</div>
+<div class="str col">
+<div class="row sp"><span><b style="font-size:15px;color:#fff">Image templates</b> <span class="xs" style="color:#8f7a86">18 of 72</span></span><span class="bol" style="height:26px;font-size:11px"><svg class="ic s"><use href="#i-layers"/></svg>All templates</span></div>
+<div class="row rel xo" style="overflow:hidden;gap:6px"><i class="pin" style="right:4px;top:1px">2</i><span class="chip" style="background:#ec4899;border:0;color:#fff">All <i style="background:rgba(0,0,0,.2)">72</i></span><span class="chip">2K image edit 17 <i>4</i></span><span class="chip">2K image edit 16 <i>3</i></span><span class="chip">2K image edit 15 <i>4</i></span><span class="chip">2K image edit 14 <i>4</i></span><span class="chip">2K image edit 13 <i>4</i></span><span class="chip">2K image edit 1</span></div>
+<div class="tg">
+<div class="tc"><div class="ph rel xo" style="--h:25"><i class="pin">4</i>photo</div><p>Bubble Bath B******b <span class="rel xo">(2K)<i class="pin">3</i></span></p></div>
+<div class="tc"><div class="ph" style="--h:300">photo</div><p>Self Pl*****e In Bed (2K)</p></div>
+<div class="tc"><div class="ph" style="--h:190">photo</div><p>M*M Double B******b (2K)</p></div>
+<div class="tc"><div class="ph" style="--h:20">photo</div><p>C*m On Bunny Girl (2K)</p></div>
+<div class="tc"><div class="ph" style="--h:12">photo</div><p>Bikini P***y Flash (2K)</p></div>
+<div class="tc"><div class="ph" style="--h:330">photo</div><p>Kiss Face, Hand on T*t (2K)</p></div>
+<div class="tc"><div class="ph" style="--h:40">photo</div><p>F****l And Tip L**k (2K)</p></div>
+<div class="tc"><div class="ph" style="--h:350">photo</div><p>Gang C*m on Face (2K)</p></div>
+<div class="tc"><div class="ph" style="--h:15">photo</div><p>Cucumber on P***y (2K)</p></div>
+<div class="tc"><div class="ph" style="--h:320">photo</div><p>Arms Up Full I*******n (2K)</p></div>
+<div class="tc"><div class="ph" style="--h:45">photo</div><p>Teasing F*****b POV (2K)</p></div>
+<div class="tc"><div class="ph" style="--h:200">photo</div><p>Naughty Nurse R**e (2K)</p></div>
+</div>
+<div class="row sp xs" style="border-top:1px solid #2a1722;padding-top:8px;color:#bfa9b6"><span class="row"><span class="b18" style="width:20px;height:20px">18+</span>Adults only. Every character in these templates is fictional and 18 or older.</span><span class="rel xo">18 of 72 templates<i class="pin">6</i></span></div>
+</div>
+</div>
+</div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/studio"><div class="vp"><div class="scr">
+<div class="st">
+<div class="rel ok" style="display:block"><div class="mnav-slot" data-v="new" data-act="Studio" data-pins="bal:g1"></div></div>
+<div class="stg">
+<div class="stl" style="align-self:start">
+<div class="seg2"><span><svg class="ic s"><use href="#i-vid"/></svg> Video</span><span class="on"><svg class="ic s"><use href="#i-img"/></svg> Image</span></div>
+<div class="sbox" style="min-height:76px">Try "An adult woman laughing on a rooftop bar at 2 a.m., silver slip dress, rain beading on the glass railing…"</div>
+<span class="bol" style="height:28px;font-size:11px;align-self:flex-start;border-color:#3e2434"><svg class="ic s"><use href="#i-img"/></svg>Add a photo</span>
+<div class="sbox row"><span class="mav" style="background:#7c3aed;color:#fff">S</span><div style="flex:1"><div class="xs">Model, picked for you</div><b style="color:#fff">Spicy Verse Text to Image</b> <span class="tag" style="font-size:9px">Unc*****ed</span></div>›</div>
+<div class="g3" style="gap:6px"><span class="sbox" style="text-align:center">1:1</span><span class="sbox" style="text-align:center">×1</span><span class="sbox" style="text-align:center">480p</span></div>
+<div class="gen wait rel ok"><span><svg class="ic s"><use href="#i-spark"/></svg> Generate</span><b>$0.08</b><i class="pin g">5</i></div>
+<div class="xs" style="color:#e7d6df">Write a prompt or pick a template to start. $10 ≈ 125 runs like this.</div>
+</div>
+<div class="str col">
+<div class="row sp"><span><b style="font-size:15px;color:#fff">Image templates</b> <span class="xs" style="color:#8f7a86">72</span></span><span class="bol" style="height:26px;font-size:11px"><svg class="ic s"><use href="#i-search"/></svg>Search templates</span></div>
+<div class="row rel ok" style="gap:6px"><i class="pin g">2</i><span class="chip" style="background:#ec4899;border:0;color:#fff">All <i style="background:rgba(0,0,0,.2)">72</i></span><span class="chip">Solo</span><span class="chip">Couples</span><span class="chip">Outfits</span><span class="chip">Poses</span><span class="chip">Scenes</span><span class="chip">Video</span><span style="flex:1"></span><span class="chip" style="width:24px;justify-content:center;padding:0"><svg class="ic s"><use href="#i-right"/></svg></span></div>
+<div class="tg">
+<div class="tc"><div class="split rel ok"><i class="pin g">4</i><div class="ph" style="--h:25"><span class="lbl">Photo</span></div><div class="ph" style="--h:340"><span class="lbl">Result</span></div></div><p>Bubble Bath B******b</p><div class="row xs" style="color:#bfa9b6"><span class="tag rel ok">2K<i class="pin g">3</i></span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:300"><span class="lbl">Photo</span></div><div class="ph" style="--h:20"><span class="lbl">Result</span></div></div><p>Self Pl*****e In Bed</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:190"><span class="lbl">Photo</span></div><div class="ph" style="--h:330"><span class="lbl">Result</span></div></div><p>M*M Double B******b</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:20"><span class="lbl">Photo</span></div><div class="ph" style="--h:300"><span class="lbl">Result</span></div></div><p>C*m On Bunny Girl</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:12"><span class="lbl">Photo</span></div><div class="ph" style="--h:350"><span class="lbl">Result</span></div></div><p>Bikini P***y Flash</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:330"><span class="lbl">Photo</span></div><div class="ph" style="--h:25"><span class="lbl">Result</span></div></div><p>Kiss Face, Hand on T*t</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:40"><span class="lbl">Photo</span></div><div class="ph" style="--h:310"><span class="lbl">Result</span></div></div><p>F****l And Tip L**k</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:350"><span class="lbl">Photo</span></div><div class="ph" style="--h:15"><span class="lbl">Result</span></div></div><p>Gang C*m on Face</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:15"><span class="lbl">Photo</span></div><div class="ph" style="--h:330"><span class="lbl">Result</span></div></div><p>Cucumber on P***y</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:320"><span class="lbl">Photo</span></div><div class="ph" style="--h:30"><span class="lbl">Result</span></div></div><p>Arms Up Full I*******n</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:45"><span class="lbl">Photo</span></div><div class="ph" style="--h:300"><span class="lbl">Result</span></div></div><p>Teasing F*****b POV</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+<div class="tc"><div class="split"><div class="ph" style="--h:200"><span class="lbl">Photo</span></div><div class="ph" style="--h:350"><span class="lbl">Result</span></div></div><p>Naughty Nurse R**e</p><div class="row xs" style="color:#bfa9b6"><span class="tag">2K</span>$0.05</div></div>
+</div>
+<div class="row sp xs" style="border-top:1px solid #2a1722;padding-top:8px;color:#bfa9b6"><span class="row"><span class="b18" style="width:20px;height:20px">18+</span>Adults only. Every character is fictional and 18 or older.</span><span class="bol rel ok" style="height:28px;font-size:11px">Show 18 more · 54 left<i class="pin g">6</i></span></div>
+<span class="xs" style="color:#8f7a86">Category names are suggestions.</span>
+</div>
+</div>
+</div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>The Studio uses its own header with no site navigation, so the only way to Docs, Models or the console is the logo.</span></li>
+<li><i class="n">2</i><span>Categories are batch names ("2K image edit 17", "16", "15"…) that say nothing about the content, and the row runs off the edge with no scroll arrow.</span></li>
+<li><i class="n">3</i><span>Every title ends in "(2K)".</span></li>
+<li><i class="n">4</i><span>Thumbnails show the starting photo, not the result, so the card doesn't show what the template makes.</span></li>
+<li><i class="n">5</i><span>The disabled Generate button is pale pink on pink and hard to read.</span></li>
+<li><i class="n">6</i><span>"18 of 72", with no way to load the rest from here.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>The same header as the rest of the site, with balance and top-up.</span></li>
+<li><i class="n">2</i><span>Categories describe the content, and the row has a scroll arrow.</span></li>
+<li><i class="n">3</i><span>"2K" becomes a small badge.</span></li>
+<li><i class="n">4</i><span>Each card shows the starting photo next to the result, with the price.</span></li>
+<li><i class="n">5</i><span>The waiting button keeps readable text, and the line under it says what's needed.</span></li>
+<li><i class="n">6</i><span>A "Show 18 more · 54 left" button.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 16 TEMPLATE PAGE ============ -->
+<section class="sec band" id="template"><div class="wrap">
+<div class="sh"><div><p class="crumb">Studio · /create/templates/9173 (same layout on all 12 captured templates)</p><h2>Template page</h2><p class="sum">It shows a signed-out header, prints the raw prompt twice, offers two main buttons, and quotes a price the docs contradict.</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/create/templates/9173"><div class="vp"><div class="scr">
+<div class="st">
+<div class="shd-slot" data-v="out" data-pins="Sign in:1" style="display:block"></div>
+<div class="stg">
+<div class="stl" style="align-self:start">
+<div class="seg2"><span><svg class="ic s"><use href="#i-vid"/></svg> Video</span><span class="on"><svg class="ic s"><use href="#i-img"/></svg> Image</span></div>
+<div class="sbox row"><span class="ph" style="--h:330;width:30px;height:34px;border-radius:6px"></span><div style="flex:1"><div class="xs">Template</div><b style="color:#fff">Kiss Face, Hand on T*t (2K)</b></div>×</div>
+<div class="sbox rel xo" style="line-height:1.55;color:#e7d6df"><i class="pin">2</i>The action and body position only is same as @image 2, front view. Make the woman in @image 1 <span class="blk">hold one ████ firmly</span>, lips puckered looking at the camera. <span class="blk">████ ████████</span>. 1 woman only. do not copy any background from @image 2. keep the woman's face and the background of @image 1 as is, no change.</div>
+<span class="bol" style="height:28px;font-size:11px;align-self:flex-start;border-color:#3e2434"><svg class="ic s"><use href="#i-img"/></svg>Add a photo</span>
+<div class="row sp xs" style="color:#8f7a86"><span>Drag the corner to resize</span><span>333/6000</span></div>
+<div class="g2" style="gap:6px"><span class="sbox" style="text-align:center">≋ ×1</span><span class="sbox" style="text-align:center">⛶ 480p ˄</span></div>
+<div class="gen on rel xo"><span><svg class="ic s"><use href="#i-spark"/></svg> Sign in to generate</span><b>$0.05</b><i class="pin">4</i></div>
+<div class="row sp xs" style="color:#bfa9b6"><span>Pay per run, no plan.</span><span>$10 ≈ 200 runs like this</span></div>
+</div>
+<div class="str col">
+<div class="row sp"><div class="row xs" style="color:#bfa9b6"><span class="bol" style="height:26px;font-size:11px"><svg class="ic s"><use href="#i-left"/></svg>All templates</span><span class="rel xo">Templates › 2K image edit 16 › <b style="color:#fff">Kiss Face, Hand on T*t (2K)</b><i class="pin">6</i></span></div><span class="bol" style="height:26px;font-size:11px"><svg class="ic s"><use href="#i-share"/></svg>Share</span></div>
+<div style="display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px">
+<div class="ph" style="--h:330;border-radius:14px;min-height:430px;align-content:start;justify-items:start;padding:8px"><span class="lbl" style="position:static">▣ Image template</span></div>
+<div class="col">
+<div style="font-size:26px;font-weight:700;color:#fff;line-height:1.15">Kiss Face, Hand on T*t (2K)</div>
+<span class="xs" style="color:#8f7a86">What it writes for you</span>
+<div class="pbox rel xo"><i class="pin">3</i>The action and body position only is same as @image 2, front view. Make the woman in @image 1 <span class="blk">hold one ████ firmly</span>, lips puckered looking at the camera. <span class="blk">████ ████████</span>. 1 woman only. do not copy any background from @image 2. keep the woman's face and the background of @image 1 as is, no change.</div>
+<span class="xs" style="color:#8f7a86">Settings it uses</span>
+<div class="g3" style="gap:6px"><div class="sq">Model<b>Spicy Verse ImagEdit 3.0</b></div><div class="sq">Images<b>1 per run</b></div><div class="sq rel xo">Photos<b>1</b><i class="pin">5</i></div><div class="sq">Resolution<b>480p, 720p, 1080p</b></div><div class="sq">Content<b>Unc*****ed</b></div></div>
+<div class="row sp"><div class="row"><span class="bpk rel xo"><svg class="ic s"><use href="#i-spark"/></svg>Use template<i class="pin">4</i></span><span class="bol" style="height:28px;font-size:11px"><svg class="ic s"><use href="#i-copy"/></svg>Copy prompt</span></div><div style="text-align:right" class="rel xo"><b style="font-size:18px;color:#fff">$0.05</b><div class="xs" style="color:#8f7a86">for 1 image at 480p</div><i class="pin">7</i></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/studio/templates/9173"><div class="vp"><div class="scr">
+<div class="st">
+<div class="rel ok" style="display:block"><div class="mnav-slot" data-v="new" data-act="Studio" data-pins="bal:g1"></div></div>
+<div style="padding:12px">
+<div class="str col">
+<div class="row sp"><span class="xs rel ok" style="color:#bfa9b6;white-space:nowrap;flex:none">Studio › Templates › Solo › <b style="color:#fff">Kiss Face, Hand on T*t</b><i class="pin g">6</i></span><span class="bol" style="height:26px;font-size:11px"><svg class="ic s"><use href="#i-share"/></svg>Share</span></div>
+<div style="display:grid;grid-template-columns:440px minmax(0,1fr);gap:28px">
+<div class="split" style="aspect-ratio:auto;min-height:430px"><div class="ph" style="--h:330"><span class="lbl">Your photo</span></div><div class="ph" style="--h:25"><span class="lbl">Result</span></div></div>
+<div class="col" style="gap:9px">
+<div class="row wr"><span style="font-size:26px;font-weight:700;color:#fff">Kiss Face, Hand on T*t</span><span class="tag">2K</span><span class="tag" style="background:#1f1219;color:#e7d6df">Image template</span></div>
+<div class="col" style="gap:4px"><b style="font-size:11.5px">1 · Upload your photo</b><div class="drop rel ok" style="border-color:#5a3a4c;color:#e7d6df"><i class="pin g">3</i><svg class="ic"><use href="#i-up"/></svg><span class="sm">1 photo of you</span><span class="xs" style="color:#8f7a86">JPEG, PNG or WebP, up to 20 MB</span></div></div>
+<div class="col" style="gap:4px"><b style="font-size:11.5px">2 · Resolution</b><span class="seg" style="background:#1f1219;border-color:#33202c;align-self:flex-start"><span class="on" style="background:#3a1428">480p</span><span>720p</span><span>1080p</span></span></div>
+<div class="row xs wr rel ok" style="color:#d6c3cd;gap:14px"><i class="pin g">5</i><span>You upload: <b style="color:#fff">1 photo</b></span><span>You get: <b style="color:#fff">1 image</b></span><span>Model: <b style="color:#fff">Spicy Verse ImagEdit 3.0</b></span></div>
+<div class="row"><span class="gen on rel ok" style="flex:1"><span><svg class="ic s"><use href="#i-spark"/></svg> Generate</span><b class="rel">$0.05<i class="pin g">7</i></b><i class="pin g l">4</i></span></div>
+<div class="row sp xs" style="color:#bfa9b6"><span class="rel ok">▸ Show prompt<i class="pin g">2</i></span><span>$10 ≈ 200 runs like this</span></div>
+</div>
+</div>
+<div class="row sp" style="border-top:1px solid #2a1722;padding-top:10px"><b style="color:#fff">More like this</b><span class="lnk xs">See all ›</span></div>
+<div class="g4"><div class="ph" style="--h:12;height:60px;border-radius:8px"></div><div class="ph" style="--h:300;height:60px;border-radius:8px"></div><div class="ph" style="--h:40;height:60px;border-radius:8px"></div><div class="ph" style="--h:190;height:60px;border-radius:8px"></div></div>
+</div>
+</div>
+</div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>The header shows "Sign in", although the user was signed in on /create a moment earlier.</span></li>
+<li><i class="n">2</i><span>The full prompt appears twice: in the text box and under "What it writes for you".</span></li>
+<li><i class="n">3</i><span>The prompt refers to "@image 2" while the settings say 1 photo, and it has typos ("only is same as", "She Reveal").</span></li>
+<li><i class="n">4</i><span>There are two main buttons: "Sign in to generate" on the left and "Use template" on the right.</span></li>
+<li><i class="n">5</i><span>"Images: 1 per run" next to "Photos: 1". It's unclear which is the upload and which is the output.</span></li>
+<li><i class="n">6</i><span>The breadcrumb shows the batch name "2K image edit 16".</span></li>
+<li><i class="n">7</i><span>The price here is $0.05, but the docs list templates at $0.55 per task.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>A signed-in header with the balance, once the session fix is in.</span></li>
+<li><i class="n">2</i><span>The prompt is hidden behind "Show prompt" and appears only once.</span></li>
+<li><i class="n">3</i><span>The page says exactly what to upload ("1 photo of you"). Proofread the prompts and explain any @image references.</span></li>
+<li><i class="n">4</i><span>One button, "Generate · $0.05". The left composer folds away on template pages.</span></li>
+<li><i class="n">5</i><span>The labels read "You upload: 1 photo" and "You get: 1 image".</span></li>
+<li><i class="n">6</i><span>The breadcrumb uses the content category.</span></li>
+<li><i class="n">7</i><span>One price, matching the docs. Confirm which one is right.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+<!-- ============ 17 HEADERS ============ -->
+<section class="sec band" id="headers"><div class="wrap">
+<div class="sh"><div><p class="crumb">Site-wide · every page</p><h2>Headers and branding</h2><p class="sum">Four different headers, two themes and two type styles make the site feel like several products, and the browser tab still says "New API".</p></div><div class="cnt"><b></b>issues</div></div>
+<div class="pair">
+<figure class="side"><figcaption class="cap bad"><b>Now</b>as captured</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/pricing" data-tab="New API" data-tabpin="3"><div class="vp"><div class="scr" style="background:#08060a;padding:12px 0">
+<div class="rel xo" style="margin:8px 16px;display:flex;flex-direction:column;gap:10px;padding:6px 0"><i class="pin">1</i>
+<div><span class="xs mut" style="padding-left:16px">Home</span><div class="mk" style="padding:0"><div class="mnav-slot" data-v="old" data-act="Home" data-badge="1"></div></div></div>
+<div><span class="xs mut" style="padding-left:16px">Models, Rankings, Docs, About</span><span class="ann rel" style="padding:2px 8px;font-size:10px;margin-left:10px">no 18+ badge on these pages<i class="pin">2</i></span><div class="nv" style="padding:0"><div class="mnav-slot" data-v="navy" data-act="Model Square"></div></div></div>
+<div><span class="xs mut" style="padding-left:16px">Console</span><div class="cs only" data-v="old"></div></div>
+<div><span class="xs mut" style="padding-left:16px">Studio</span><div class="st" style="min-height:0"><div class="shd-slot" data-v="old" style="display:block"></div></div></div>
+</div>
+<div class="g2 rel xo" style="margin:16px 20px 6px;align-items:end"><i class="pin">4</i><div><span class="xs mut">Home title</span><div class="bd" style="font-size:26px;color:#fff">Unified API Gateway</div></div><div><span class="xs mut">Models title</span><div style="font:700 24px Inter,system-ui,sans-serif;color:#fff">Model Square</div></div></div>
+</div></div></div></figure>
+
+<figure class="side"><figcaption class="cap good"><b>Fixed</b>proposed</figcaption>
+<div class="frame" data-url="n***router.spicylab.ai/models" data-tab="Spicylab API · Models" data-tabpin="g3"><div class="vp"><div class="scr" style="background:#08060a;padding:12px 0">
+<div class="rel ok" style="margin:8px 16px;display:flex;flex-direction:column;gap:10px;padding:6px 0"><i class="pin g">1</i>
+<div><span class="xs mut" style="padding-left:16px">Every page, signed out</span><div class="mk" style="padding:0"><div class="mnav-slot" data-v="new" data-act="Models" data-state="out" data-pins="badge:g2"></div></div></div>
+<div><span class="xs mut" style="padding-left:16px">Every page, signed in (the Console button becomes the console's top bar)</span><div class="mk" style="padding:0"><div class="mnav-slot" data-v="new" data-act="Studio"></div></div></div>
+</div>
+<div class="g2 rel ok" style="margin:16px 20px 6px;align-items:end"><i class="pin g">4</i><div><span class="xs mut">Home title</span><div class="bd" style="font-size:26px;color:#fff">One API for AI images</div></div><div><span class="xs mut">Models title</span><div class="bd" style="font-size:26px;color:#fff">Models</div></div></div>
+<div class="xs" style="color:#8f7a86;padding:6px 20px 4px">Bodoni Moda for headings and Jost for everything else, on the wine background, on every page.</div>
+</div></div></div></figure>
+</div>
+<div class="notes">
+<div class="nl bad"><h4>What's wrong</h4><ol>
+<li><i class="n">1</i><span>Four different headers across the site (home, navy pages, console, Studio), so it feels like four products.</span></li>
+<li><i class="n">2</i><span>The 18+ badge shows on Home and in the Studio, but not on Models, Rankings, Docs or About.</span></li>
+<li><i class="n">3</i><span>The browser tab and link previews say "New API", the open-source project's name.</span></li>
+<li><i class="n">4</i><span>Home uses Bodoni Moda and Jost, while Models, Rankings, Docs and About switch to a plain system font on navy.</span></li>
+</ol></div>
+<div class="nl good"><h4>How it's fixed</h4><ol>
+<li><i class="n">1</i><span>One header everywhere, with the same links in the same order and Console as a button.</span></li>
+<li><i class="n">2</i><span>The 18+ badge shows on every page.</span></li>
+<li><i class="n">3</i><span>The tab title reads "Spicylab API · page name", with a matching link preview.</span></li>
+<li><i class="n">4</i><span>Bodoni Moda headings and Jost body text on the wine background, on every page.</span></li>
+</ol></div>
+</div>
+</div></section>
+
+</main>
+
+<footer class="band" style="color:var(--mut);font-size:14px"><div class="wrap">Built from your 62 captures of n***router.spicylab.ai (desktop, 1424 px wide). Proposed names, categories and copy are suggestions to confirm with your team; prices and facts in the fixes come from your own pages.</div></footer>
+
+<script>
+{
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const pmap=el=>Object.fromEntries((el.dataset.pins||'').split(',').filter(Boolean).map(p=>p.split(':')));
+const pin=(m,k)=>{const v=m[k];if(!v)return'';const g=v[0]==='g';return `<i class="pin${g?' g':''}">${g?v.slice(1):v}</i>`};
+const L=(t,m,on)=>`<span class="rel${on?' on':''}">${t}${pin(m,t)}</span>`;
+const logo=`<span class="lgw"><span class="lgm">S</span>Spicylab API</span>`;
+const OLD=['Home','Console','Model Square','Create','Rankings','Docs','About'];
+function newNav(act,m,state,extra){
+ const links=['Home','Models','Studio','Docs','About'];
+ if(extra)links.splice(3,0,extra);
+ const right=state==='out'
+  ?`<span class="b18 rel">18+${pin(m,'badge')}</span><span class="bpk" style="height:26px">Sign in</span>`
+  :`<span class="b18 rel">18+${pin(m,'badge')}</span><span class="balp rel">$493.94<b>+</b>${pin(m,'bal')}</span><span class="bpk rel" style="height:26px">Console${pin(m,'Console')}</span><span class="av">U</span>`;
+ return `<nav class="mnav">${logo}<span class="ml">${links.map(t=>L(t,m,t===act)).join('')}</span><span class="mr">${right}</span></nav>`;
+}
+function oldNav(act,m,badge,navy){
+ return `<nav class="mnav">${logo}<span class="ml">${OLD.map(t=>L(t,m,t===act)).join('')}</span><span class="mr">${badge?'<span class="b18">18+</span>':''}${ic('globe')}${ic('moon')}${ic('bell')}<span class="av">U</span></span></nav>`;
+}
+for(const el of document.querySelectorAll('.mnav-slot')){
+ const m=pmap(el),v=el.dataset.v;
+ el.outerHTML=v==='new'?newNav(el.dataset.act,m,el.dataset.state,el.dataset.extra):oldNav(el.dataset.act,m,el.dataset.badge==='1',v==='navy');
+}
+for(const el of document.querySelectorAll('.shd-slot')){
+ const m=pmap(el),v=el.dataset.v;
+ const right=v==='out'
+  ?`<span class="b18">18+</span><span class="row">${ic('info')}${ic('chev')}</span><span class="bpk rel" style="height:30px">Sign in${pin(m,'Sign in')}</span>`
+  :`<span class="b18">18+</span><span class="row">${ic('info')}${ic('chev')}</span><span class="balp">$493.94<b>+</b></span><span class="row"><span class="av">U</span>user_8821${ic('chev')}</span>`;
+ el.insertAdjacentHTML('afterbegin',`<div class="shd">${logo}<span class="mbadge">Spicy Studio</span><span style="flex:1"></span>${right}</div>`);
+}
+const SB={old:[['Chat',[['Playground','flask'],['Chat','chat']]],['General',[['Overview','pulse'],['Dashboard','grid'],['API Keys','key'],['Usage Logs','file'],['Audit Logs','file'],['Task Logs','layers']]],['Personal',[['Wallet','wallet'],['Profile','user'],['Security & Access','shield']]]],
+new:[['Build',[['Overview','pulse'],['Analytics','chart'],['API keys','key'],['Playground','flask']]],['Logs',[['Usage logs','file'],['Task logs','layers'],['Audit log','file']]],['Account',[['Wallet','wallet'],['Profile','user'],['Security','shield']]]]};
+for(const el of document.querySelectorAll('.cs')){
+ const v=el.dataset.v,m=pmap(el),act=el.dataset.act;
+ const top=v==='old'
+  ?`<div class="ctop">${ic('grid')}${logo}<span class="cl">${OLD.map(t=>L(t,m)).join('')}</span><span class="srch">${ic('search')}Search<kbd>⌘K</kbd></span>${ic('bell')}${ic('globe')}${ic('spark')}<span class="av">U</span></div>`
+  :`<div class="ctop" style="padding:0">${newNav('',m).replace('class="mnav"','class="mnav" style="flex:1;margin:4px 8px;border-radius:12px;padding:5px 10px"')}</div>`;
+ if(el.classList.contains('only')){el.innerHTML=top;continue}
+ const side=`<aside class="csb">${SB[v].map(([g,items])=>`<div class="gl">${g}</div>`+items.map(([t,i])=>`<div class="it rel${t===act?' on':''}">${ic(i)}${t}${pin(m,t)}</div>`).join('')).join('')}</aside>`;
+ el.insertAdjacentHTML('afterbegin',top+side);
+}
+for(const f of document.querySelectorAll('.frame')){
+ const tp=f.dataset.tabpin;let tpin='';
+ if(tp){const g=tp[0]==='g';tpin=`<i class="pin${g?' g':''}" style="top:-3px;right:-9px">${g?tp.slice(1):tp}</i>`}
+ const tab=f.dataset.tab?`<span class="tabt">${f.dataset.tab}${tpin}</span>`:'';
+ f.insertAdjacentHTML('afterbegin',`<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">${f.dataset.url}</span>${tab}</div>`);
+}
+let tot=0;const secs=document.querySelectorAll('.sec');
+for(const s of secs){const n=s.querySelectorAll('.nl.bad li').length;tot+=n;const b=s.querySelector('.cnt b');if(b)b.textContent=n}
+document.getElementById('nSec').textContent=secs.length;
+document.getElementById('nIss').textContent=tot;
+const DW=1536,K=1.25,FULL=DW*K;let mode='fit';try{mode=localStorage.getItem('slz')||'fit'}catch(e){}
+const fit=()=>{for(const v of document.querySelectorAll('.vp')){const z=mode==='full'?K:K*Math.min(1,v.clientWidth/FULL);v.firstElementChild.style.zoom=z}
+ for(const b of document.querySelectorAll('.sz button'))b.classList.toggle('on',b.dataset.z===mode)};
+for(const b of document.querySelectorAll('.sz button'))b.addEventListener('click',()=>{mode=b.dataset.z;try{localStorage.setItem('slz',mode)}catch(e){}fit()});
+const fitObs=new ResizeObserver(fit);fitObs.observe(document.body);fit();
+}
+</script>
+</body>
+</html>
