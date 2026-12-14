@@ -1,0 +1,1142 @@
+<!doctype html>
+<!--
+  nsfwpay.ai | Landing page
+  ------------------------------------------------------------------
+  Before going live, replace the contact placeholders:
+    1. YOUR_TELEGRAM_HANDLE  -> your Telegram username (in every https://t.me/ link)
+    2. YOUR_EMAIL            -> your sales email address (in every mailto: link)
+    3. "Handle to be added" / "Address to be added" -> the visible handle and email text
+  Tip: find & replace each placeholder across the whole file.
+  ------------------------------------------------------------------
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nsfwpay.ai | Payment gateway for AI NSFW products</title>
+  <meta name="description" content="nsfwpay.ai is a payment gateway built specifically for AI NSFW products: AI companions, NSFW image and video generation, and adult creator and API platforms. Partnerships are handled privately, directly with our sales team.">
+  <meta name="theme-color" content="#0B1222">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="nsfwpay.ai | Checkout for the after-dark side of AI">
+  <meta property="og:description" content="A payment gateway built specifically for AI NSFW products. Partnerships are handled privately, directly with our sales team.">
+  <meta property="og:url" content="https://nsfwpay.ai/">
+  <link rel="canonical" href="https://nsfwpay.ai/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23CFAE72'/%3E%3Ccircle cx='16' cy='13' r='4' fill='%230B1222'/%3E%3Cpath d='M14.2 15.6 12.6 24h6.8l-1.6-8.4z' fill='%230B1222'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       Tokens
+       ============================================================ */
+    :root {
+      --ink: #0B1222;          /* page background, midnight navy  */
+      --ink-2: #0E1629;        /* ledger cells                     */
+      --panel: #111A2F;        /* raised panels                    */
+      --velvet: #16223B;       /* curtain / velvet surfaces        */
+      --line: rgba(226, 214, 190, .10);
+      --line-2: rgba(226, 214, 190, .18);
+      --text: #EDE8DE;         /* parchment                        */
+      --muted: #A3AABA;
+      --dim: #808A9E;
+      --brass: #CFAE72;        /* champagne brass accent           */
+      --brass-hi: #E8D3A6;
+      --brass-lo: #9C7C45;
+      --brass-grad: linear-gradient(180deg, #E6CB96 0%, #C7A262 100%);
+      --on-brass: #1B1509;
+
+      --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+      --wrap: 1200px;
+      --gutter: clamp(20px, 4vw, 40px);
+      --header-h: 72px;
+    }
+
+    /* ============================================================
+       Base
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font: 400 16px/1.6 var(--sans);
+      background:
+        radial-gradient(1100px 620px at 85% -8%, rgba(207, 174, 114, .08), transparent 62%),
+        radial-gradient(900px 900px at -12% 1800px, rgba(46, 70, 122, .22), transparent 60%),
+        var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    /* fine film grain for a velvet, after-dark texture */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      opacity: .07;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    h1, h2, h3, p { margin: 0; }
+    ul, ol { margin: 0; padding: 0; list-style: none; }
+    a { color: inherit; }
+    strong { font-weight: 600; color: var(--text); }
+    :focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 3px; border-radius: 6px; }
+
+    .wrap { width: 100%; max-width: calc(var(--wrap) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ============================================================
+       Type
+       ============================================================ */
+    h1 {
+      margin-top: 22px;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(2.75rem, 1.7rem + 3.7vw, 4.75rem);
+      line-height: .95;
+      letter-spacing: -.015em;
+    }
+    h1 .line { display: block; }
+    h2 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(2.4rem, 1.7rem + 2.4vw, 3.75rem);
+      line-height: 1.02;
+      letter-spacing: -.01em;
+    }
+    h1 em, h2 em { font-style: italic; font-weight: 500; color: var(--brass); }
+    h3 { font-size: 17px; font-weight: 600; line-height: 1.35; letter-spacing: -.005em; }
+    p { color: var(--muted); }
+
+    /* ============================================================
+       Shared components
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 48px;
+      padding: 0 24px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font: 600 15px/1 var(--sans);
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+    .btn-brass { background: var(--brass-grad); color: var(--on-brass); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 12px 30px -14px rgba(207, 174, 114, .6); }
+    .btn-brass:hover { background: linear-gradient(180deg, #EFD8AA 0%, #D2AE6E 100%); }
+    .btn-ghost { border-color: var(--line-2); color: var(--text); background: rgba(255, 255, 255, .02); }
+    .btn-ghost:hover { border-color: rgba(207, 174, 114, .5); background: rgba(207, 174, 114, .06); }
+    .btn-sm { height: 40px; padding: 0 18px; font-size: 14px; }
+    .btn .ic { width: 17px; height: 17px; stroke-width: 1.9; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 13px 6px 11px;
+      border: 1px solid rgba(207, 174, 114, .28);
+      border-radius: 999px;
+      background: rgba(207, 174, 114, .06);
+      color: var(--brass-hi);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 3px rgba(207, 174, 114, .18), 0 0 12px rgba(207, 174, 114, .7); }
+
+    .ic-tile {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      color: var(--brass);
+      background: linear-gradient(180deg, rgba(207, 174, 114, .12), rgba(207, 174, 114, .04));
+      border: 1px solid rgba(207, 174, 114, .22);
+    }
+
+    .brass-tile {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--brass-grad);
+      color: var(--on-brass);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+    }
+    .brass-tile .ic { stroke-width: 1.8; }
+
+    .sep { display: inline-block; width: 1px; height: 11px; margin: 0 10px; vertical-align: middle; background: var(--line-2); }
+
+    .section { padding-block: clamp(64px, 7.5vw, 108px); }
+    .section-head { max-width: 760px; margin-bottom: clamp(36px, 4vw, 52px); }
+    .section-head p { margin-top: 18px; max-width: 62ch; font-size: 17px; }
+
+    /* velvet surface: soft vertical folds + a brass glow */
+    .velvet {
+      background:
+        radial-gradient(90% 120% at 0% 0%, rgba(232, 211, 166, .10), transparent 55%),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, .12) 14px, rgba(255, 255, 255, .025) 22px, rgba(0, 0, 0, 0) 32px),
+        linear-gradient(180deg, #16223C 0%, #0F182C 100%);
+      border: 1px solid var(--line);
+    }
+
+    /* ============================================================
+       Header
+       ============================================================ */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 18, 34, .74);
+      backdrop-filter: saturate(140%) blur(14px);
+      -webkit-backdrop-filter: saturate(140%) blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner { display: flex; align-items: center; gap: 20px; height: var(--header-h); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+    .brand-mark { width: 30px; height: 30px; flex: none; }
+    .brand-tld { color: var(--brass); }
+    .nav { flex: 1; display: flex; justify-content: center; gap: 2px; }
+    .nav a { padding: 8px 12px; white-space: nowrap; border-radius: 999px; font-size: 14px; color: var(--muted); text-decoration: none; transition: color .2s, background .2s; }
+    .nav a:hover { color: var(--text); }
+    .nav a.is-active { color: var(--text); background: rgba(255, 255, 255, .06); }
+    .topbar { border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--dim); }
+    .topbar-inner { display: flex; justify-content: flex-end; align-items: center; height: 34px; }
+    .topbar a { text-decoration: none; }
+    .topbar a:hover b { color: var(--brass-hi); }
+    .topbar b { font-weight: 500; color: var(--muted); transition: color .2s; }
+
+    .nav-toggle { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .burger { display: none; place-items: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line-2); cursor: pointer; }
+    .burger span, .burger span::before, .burger span::after { display: block; width: 16px; height: 1.5px; background: var(--text); border-radius: 2px; transition: transform .25s, background .25s; }
+    .burger span { position: relative; }
+    .burger span::before, .burger span::after { content: ""; position: absolute; left: 0; }
+    .burger span::before { top: -5px; }
+    .burger span::after { top: 5px; }
+    .nav-toggle:focus-visible + .burger { outline: 2px solid var(--brass-hi); outline-offset: 3px; }
+    .nav-toggle:checked + .burger span { background: transparent; }
+    .nav-toggle:checked + .burger span::before { transform: translateY(5px) rotate(45deg); }
+    .nav-toggle:checked + .burger span::after { transform: translateY(-5px) rotate(-45deg); }
+    .mobile-menu { display: none; position: absolute; top: var(--header-h); left: 0; right: 0; padding: 8px var(--gutter) 24px; background: #0D1528; border-bottom: 1px solid var(--line); }
+    .mobile-menu a { display: block; padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 16px; }
+    .mobile-menu .mobile-contact { padding-top: 16px; font-size: 13px; color: var(--dim); line-height: 1.7; }
+    .mobile-menu .mobile-contact b { color: var(--muted); font-weight: 500; }
+    .nav-toggle:checked ~ .mobile-menu { display: block; }
+
+    /* ============================================================
+       Hero
+       ============================================================ */
+    .hero { padding: clamp(40px, 6vw, 84px) 0 clamp(88px, 9vw, 128px); }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(40px, 5vw, 72px); align-items: center; }
+    .lede { margin-top: 24px; max-width: 54ch; font-size: 17.5px; line-height: 1.65; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .tags li { padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 13px; color: var(--muted); }
+
+    .contact-card { margin-top: 28px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: rgba(17, 26, 47, .6); }
+    .contact-card-head { display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--text); }
+    .contact-card-head span { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line-2); font-weight: 400; color: var(--muted); }
+    .contact-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .tile { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .02); text-decoration: none; transition: border-color .2s, background .2s; }
+    .tile:hover { border-color: rgba(207, 174, 114, .45); background: rgba(207, 174, 114, .05); }
+    .tile small { display: block; font-size: 12px; color: var(--dim); }
+    .tile strong { display: block; font-size: 15px; }
+    .fine { margin-top: 14px; font-size: 13px; line-height: 1.55; color: var(--dim); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+    /* ---- Stage: the curtain visual ---- */
+    .hero-visual { position: relative; }
+    .stage {
+      position: relative;
+      isolation: isolate;
+      aspect-ratio: 10 / 11;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid var(--line-2);
+      background: linear-gradient(180deg, #101A30 0%, #0A1222 100%);
+      box-shadow: 0 50px 90px -45px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .04);
+    }
+    .spot {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(36% 40% at 50% 56%, rgba(232, 211, 166, .22), transparent 72%),
+        conic-gradient(from 0deg at 50% -6%, transparent 0deg 158deg, rgba(232, 211, 166, .06) 170deg, rgba(232, 211, 166, .11) 180deg, rgba(232, 211, 166, .06) 190deg, transparent 202deg 360deg);
+    }
+    .floor {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 16%;
+      z-index: 1;
+      border-top: 1px solid rgba(207, 174, 114, .22);
+      background:
+        radial-gradient(55% 90% at 50% 0%, rgba(232, 211, 166, .16), transparent 70%),
+        linear-gradient(180deg, #121C31 0%, #0A1120 100%);
+    }
+    .drape-wrap {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 50%;
+      z-index: 3;
+      filter: drop-shadow(1.5px 0 0 rgba(207, 174, 114, .6)) drop-shadow(0 0 22px rgba(207, 174, 114, .16));
+    }
+    .drape-wrap.left { left: 0; }
+    .drape-wrap.right { right: 0; transform: scaleX(-1); }
+    .drape {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(4, 8, 16, 0) 50%, rgba(4, 8, 16, .5) 100%),
+        linear-gradient(90deg, rgba(4, 8, 16, .55) 0%, rgba(4, 8, 16, 0) 40%),
+        repeating-linear-gradient(90deg, #0C1527 0, #17243F 7px, #263A60 11px, #1A2946 15px, #0D1729 22px);
+      clip-path: polygon(0 0, 100% 0, 96% 5%, 88% 11%, 77% 18%, 64% 26%, 52% 34%, 42% 42%, 34% 50%, 28% 57%, 25% 62%, 26% 68%, 30% 78%, 35% 89%, 39% 100%, 0 100%);
+      animation: drape-open 2.1s cubic-bezier(.65, 0, .25, 1) .3s both;
+    }
+    .tieback {
+      position: absolute;
+      top: 61%;
+      z-index: 4;
+      width: 10%;
+      height: 9px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #F0DCB0 0%, #A9853F 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+      animation: fade-in .6s ease 2.1s both;
+    }
+    .tieback.left { left: 4.5%; transform: rotate(-16deg); }
+    .tieback.right { right: 4.5%; transform: rotate(16deg); }
+    .valance-wrap {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 5;
+      filter: drop-shadow(0 1.5px 0 rgba(207, 174, 114, .55)) drop-shadow(0 10px 16px rgba(0, 0, 0, .5));
+    }
+    .valance {
+      height: 58px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(0, 0, 0, .2)),
+        repeating-linear-gradient(90deg, #0C1527 0, #1B2A48 6px, #2A3F66 9px, #172540 13px, #0C1527 18px);
+      -webkit-mask:
+        radial-gradient(30px 26px at 50% 0, #000 98%, transparent 100%) 0 30px / 60px 28px repeat-x,
+        linear-gradient(#000, #000) 0 0 / 100% 31px no-repeat;
+              mask:
+        radial-gradient(30px 26px at 50% 0, #000 98%, transparent 100%) 0 30px / 60px 28px repeat-x,
+        linear-gradient(#000, #000) 0 0 / 100% 31px no-repeat;
+    }
+    .stage-lock {
+      position: absolute;
+      top: 76px; right: 20px;
+      z-index: 6;
+      display: grid;
+      place-items: center;
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      color: var(--brass-hi);
+      background: rgba(10, 17, 32, .7);
+      border: 1px solid rgba(232, 211, 166, .22);
+    }
+    .stage-lock .ic { width: 17px; height: 17px; }
+
+    .checkout {
+      position: absolute;
+      left: 50%; top: 56%;
+      z-index: 4;
+      width: min(236px, 54%);
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(10, 17, 32, .8);
+      border: 1px solid rgba(232, 211, 166, .18);
+      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .75), 0 0 0 6px rgba(232, 211, 166, .03);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transform: translate(-50%, -50%);
+      animation: checkout-in 1s cubic-bezier(.2, .7, .2, 1) 1.7s both;
+    }
+    .co-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 500; color: var(--text); }
+    .chip { position: relative; width: 26px; height: 19px; border-radius: 4px; background: linear-gradient(135deg, #ECD5A5, #B8914F); }
+    .chip::before { content: ""; position: absolute; inset: 4px 7px; border: 1px solid rgba(60, 40, 10, .35); border-radius: 2px; }
+    .co-label { margin-top: 18px; font-size: 11.5px; color: var(--dim); }
+    .co-amount { margin-top: 2px; font-family: var(--serif); font-size: 34px; line-height: 1.1; color: var(--text); }
+    .co-bar { display: block; height: 7px; margin-top: 12px; border-radius: 4px; background: rgba(255, 255, 255, .07); }
+    .co-bar.short { width: 62%; margin-top: 8px; }
+    .co-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 38px; margin-top: 18px; border-radius: 999px; background: var(--brass-grad); color: var(--on-brass); font-size: 13px; font-weight: 600; }
+    .co-btn .ic { width: 15px; height: 15px; stroke-width: 2; }
+
+    .stage-cta {
+      position: absolute;
+      left: clamp(16px, 6%, 32px);
+      bottom: -28px;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 14px 14px 20px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #1A2744 0%, #121D35 100%);
+      border: 1px solid rgba(207, 174, 114, .35);
+      box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .85);
+      text-decoration: none;
+    }
+    .stage-cta strong { display: block; font-size: 15px; }
+    .stage-cta small { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+    .stage-cta small i { width: 1px; height: 11px; background: var(--line-2); }
+    .stage-cta-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--brass-grad); color: var(--on-brass); transition: transform .25s ease; }
+    .stage-cta-ic .ic { width: 17px; height: 17px; stroke-width: 2; }
+    .stage-cta:hover .stage-cta-ic { transform: translateX(3px); }
+
+    @keyframes drape-open {
+      from { clip-path: polygon(0 0, 100% 0, 100% 5%, 100% 11%, 100% 18%, 100% 26%, 100% 34%, 100% 42%, 100% 50%, 100% 57%, 100% 62%, 100% 68%, 100% 78%, 100% 89%, 100% 100%, 0 100%); }
+      to   { clip-path: polygon(0 0, 100% 0, 96% 5%, 88% 11%, 77% 18%, 64% 26%, 52% 34%, 42% 42%, 34% 50%, 28% 57%, 25% 62%, 26% 68%, 30% 78%, 35% 89%, 39% 100%, 0 100%); }
+    }
+    @keyframes checkout-in {
+      from { opacity: 0; transform: translate(-50%, -44%); }
+      to   { opacity: 1; transform: translate(-50%, -50%); }
+    }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ============================================================
+       Who it's for
+       ============================================================ */
+    .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .trio-item { padding: 32px 32px 36px; }
+    .trio-item:first-child { padding-left: 0; }
+    .trio-item + .trio-item { border-left: 1px solid var(--line); }
+    .trio-item h3 { margin-top: 22px; }
+    .trio-item p { margin-top: 10px; font-size: 15px; }
+
+    /* ============================================================
+       Payment challenges
+       ============================================================ */
+    .why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 4vw, 56px); align-items: start; }
+    .why-statement { padding: clamp(32px, 4vw, 48px); border-radius: 26px; }
+    .why-statement h2 { font-size: clamp(2.2rem, 1.6rem + 1.9vw, 3.2rem); }
+    .why-statement p { margin-top: 20px; font-size: 16.5px; max-width: 52ch; }
+    .why-statement p + p { margin-top: 14px; }
+    .why-statement p.why-close { color: var(--text); }
+    .why-list li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 20px; padding: 26px 0; border-top: 1px solid var(--line); }
+    .why-list li:last-child { border-bottom: 1px solid var(--line); }
+    .why-list p { margin-top: 6px; font-size: 15px; }
+
+    /* ============================================================
+       What we offer: ledger grid
+       ============================================================ */
+    .ledger {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--line);
+    }
+    .ledger .cell { grid-column: span 2; padding: 30px; background: var(--ink-2); }
+    .ledger .cell.wide { grid-column: span 3; }
+    .ledger .cell h3 { margin-top: 20px; }
+    .ledger .cell p { margin-top: 8px; font-size: 15px; }
+    .ledger .ledger-cta {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 22px 30px;
+      background: linear-gradient(90deg, rgba(207, 174, 114, .10), rgba(207, 174, 114, .03)), var(--ink-2);
+    }
+    .ledger .ledger-cta p { margin: 0; max-width: 70ch; font-size: 15.5px; color: var(--muted); }
+
+    /* Risk & compliance: 2 x 2 */
+    .ledger.ledger-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ledger.ledger-2 .cell { grid-column: auto; display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 20px; padding: 32px; }
+    .ledger.ledger-2 .cell h3 { margin-top: 8px; }
+
+    /* ============================================================
+       Direct-line band
+       ============================================================ */
+    .section.band-section { padding-block: clamp(16px, 3vw, 40px); }
+    .band {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: center;
+      padding: clamp(28px, 5vw, 56px);
+      border-radius: 28px;
+      overflow: hidden;
+    }
+    .band::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 8%; right: 8%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232, 211, 166, .65), transparent);
+    }
+    .band h2 { margin-top: 20px; }
+    .band-copy p:last-child { margin-top: 18px; max-width: 50ch; font-size: 16.5px; }
+    .contact-stack { display: grid; gap: 12px; }
+    .contact-row {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 14px 14px 16px;
+      border: 1px solid var(--line-2);
+      border-radius: 18px;
+      background: rgba(11, 18, 34, .55);
+    }
+    .contact-row small { display: block; font-size: 12px; color: var(--dim); }
+    .contact-row strong { display: block; font-size: 16px; }
+    .contact-row.lg { padding: 18px 18px 18px 20px; }
+    .contact-row.lg strong { font-size: 17px; }
+
+    /* ============================================================
+       How we work
+       ============================================================ */
+    .how { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+    .how-intro p { margin-top: 20px; max-width: 46ch; font-size: 16.5px; }
+    .how-intro .btn { margin-top: 28px; }
+    .steps { padding: 8px clamp(22px, 3vw, 34px); border: 1px solid var(--line); border-radius: 24px; background: var(--panel); }
+    .steps li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 20px; padding: 26px 0; }
+    .steps li:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 22px; top: 76px; bottom: -22px;
+      width: 1px;
+      background: linear-gradient(180deg, rgba(207, 174, 114, .5), rgba(207, 174, 114, .08));
+    }
+    .step-num {
+      display: grid;
+      place-items: center;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(207, 174, 114, .45);
+      background: radial-gradient(circle at 50% 30%, rgba(207, 174, 114, .2), rgba(207, 174, 114, .02));
+      color: var(--brass-hi);
+      font-family: var(--serif);
+      font-size: 22px;
+      line-height: 1;
+      font-variant-numeric: lining-nums;
+      font-feature-settings: "lnum" 1;
+    }
+    .steps h3 { margin-top: 10px; }
+    .steps p { margin-top: 8px; font-size: 15px; }
+
+    /* ============================================================
+       Terms: billing-statement card
+       ============================================================ */
+    .terms { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+    .terms-intro p { margin-top: 20px; max-width: 48ch; font-size: 16.5px; }
+    .terms-intro p.terms-link { margin-top: 28px; font-size: 15px; color: var(--dim); }
+    .terms-link a { color: var(--brass-hi); text-decoration: underline; text-decoration-color: rgba(207, 174, 114, .45); text-underline-offset: 4px; }
+    .terms-link a:hover { text-decoration-color: var(--brass-hi); }
+    .statement {
+      padding: 26px clamp(22px, 3vw, 34px) 18px;
+      border-radius: 0 0 22px 22px;
+      background: linear-gradient(180deg, #15203A 0%, #101A2E 100%);
+      -webkit-mask: radial-gradient(circle at 9px 0, transparent 5px, #000 5.5px) 0 0 / 18px 100% repeat-x;
+              mask: radial-gradient(circle at 9px 0, transparent 5px, #000 5.5px) 0 0 / 18px 100% repeat-x;
+    }
+    .statement-row { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 28px; padding: 24px 0; }
+    .statement-row + .statement-row { border-top: 1px dashed rgba(226, 214, 190, .18); }
+    .statement-name { display: flex; align-items: center; gap: 14px; }
+    .statement-name h3 { font-family: var(--serif); font-size: 25px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+    .statement-row p { font-size: 15px; }
+
+    /* ============================================================
+       FAQ
+       ============================================================ */
+    .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: clamp(32px, 5vw, 64px); align-items: start; }
+    .faq-title { position: sticky; top: calc(var(--header-h) + 40px); }
+    .faq-list details { border-top: 1px solid var(--line); }
+    .faq-list details:last-child { border-bottom: 1px solid var(--line); }
+    .faq-list summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 24px 0;
+      list-style: none;
+      cursor: pointer;
+      font-size: 17.5px;
+      font-weight: 500;
+      color: var(--text);
+      transition: color .2s;
+    }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary:hover { color: var(--brass-hi); }
+    .faq-ic { position: relative; flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-2); transition: background .2s, border-color .2s; }
+    .faq-ic::before, .faq-ic::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 1.5px; background: var(--brass-hi); transform: translate(-50%, -50%); transition: transform .25s ease; }
+    .faq-ic::after { transform: translate(-50%, -50%) rotate(90deg); }
+    .faq-list details[open] .faq-ic { background: rgba(207, 174, 114, .1); border-color: rgba(207, 174, 114, .4); }
+    .faq-list details[open] .faq-ic::after { transform: translate(-50%, -50%) rotate(0deg); }
+    .faq-list details p { max-width: 68ch; padding: 0 56px 26px 0; font-size: 15.5px; }
+
+    /* ============================================================
+       Final contact: the stage again
+       ============================================================ */
+    .finale {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border: 1px solid var(--line-2);
+      border-radius: 30px;
+      background: linear-gradient(180deg, #101A30 0%, #0A1222 100%);
+    }
+    .finale .spot { background: radial-gradient(48% 60% at 50% 45%, rgba(232, 211, 166, .14), transparent 72%); }
+    .finale .drape-wrap { width: 9%; }
+    .finale .drape {
+      clip-path: polygon(0 0, 100% 0, 97% 18%, 90% 40%, 81% 57%, 77% 65%, 80% 77%, 88% 90%, 94% 100%, 0 100%);
+      animation: none;
+    }
+    .finale-inner {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(32px, 4vw, 48px);
+      align-items: center;
+      padding: 112px calc(9% + 24px) 72px;
+    }
+    .finale h2 { margin-top: 20px; }
+    .finale-copy > p { margin-top: 18px; max-width: 48ch; font-size: 16.5px; }
+    .share-list { display: grid; gap: 12px; margin-top: 24px; }
+    .share-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; font-size: 15px; color: var(--text); }
+    .share-list .check { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(207, 174, 114, .4); color: var(--brass); }
+    .share-list .check .ic { width: 13px; height: 13px; stroke-width: 2.2; }
+    .finale .fine { margin-top: 16px; }
+
+    /* ============================================================
+       Footer
+       ============================================================ */
+    .site-footer { padding: 28px 0 36px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--dim); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; }
+    .footer-inner b { font-weight: 500; color: var(--muted); }
+
+    /* ============================================================
+       Responsive
+       ============================================================ */
+    @media (max-width: 1160px) {
+      .nav { display: none; }
+      .brand { margin-right: auto; }
+      .burger { display: grid; }
+    }
+    @media (max-width: 980px) {
+      .hero-grid, .why, .how, .terms, .faq, .band, .finale-inner { grid-template-columns: minmax(0, 1fr); }
+      .hero-visual { max-width: 560px; }
+      .faq-title { position: static; }
+      .ledger .cell { grid-column: span 3; }
+      .ledger .cell.wide { grid-column: span 6; }
+      .finale-inner { padding-inline: calc(9% + 16px); }
+    }
+    @media (max-width: 720px) {
+      .topbar { display: none; }
+      .trio { grid-template-columns: minmax(0, 1fr); border-bottom: 0; }
+      .trio-item, .trio-item:first-child { padding: 26px 0; border-bottom: 1px solid var(--line); }
+      .trio-item + .trio-item { border-left: 0; }
+      .ledger .cell, .ledger .cell.wide { grid-column: 1 / -1; padding: 26px 22px; }
+      .ledger.ledger-2 { grid-template-columns: minmax(0, 1fr); }
+      .ledger.ledger-2 .cell { padding: 26px 22px; }
+      .ledger .ledger-cta { flex-direction: column; align-items: flex-start; padding: 24px 22px; }
+      .statement-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .finale .drape-wrap, .finale .tieback { display: none; }
+      .finale-inner { padding: 96px 22px 32px; }
+      .faq-list details p { padding-right: 0; }
+    }
+    @media (max-width: 560px) {
+      .header-inner { gap: 12px; }
+      .header-cta { display: none; }
+      .contact-tiles { grid-template-columns: minmax(0, 1fr); }
+      .hero-actions .btn { flex: 1 1 auto; }
+      .stage { aspect-ratio: 10 / 12; }
+      .stage-cta { position: relative; left: auto; bottom: auto; margin: -30px 14px 0; }
+      .contact-row, .contact-row.lg { grid-template-columns: 42px minmax(0, 1fr); padding: 14px; }
+      .contact-row .btn { grid-column: 1 / -1; width: 100%; }
+      .band { border-radius: 22px; }
+      .finale { border-radius: 24px; }
+      h2 br { display: none; }
+      .ledger.ledger-2 .cell { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .ledger.ledger-2 .cell h3 { margin-top: 20px; }
+      .footer-inner { flex-direction: column; }
+      .footer-inner .sep { display: block; width: 0; height: 0; margin: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2.5 9.5 4.8L12 12 2.5 7.3z"/><path d="m2.5 12 9.5 4.8 9.5-4.8"/><path d="m2.5 16.7 9.5 4.8 9.5-4.8"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 4c.5 4.5 2.5 6.5 7 7-4.5.5-6.5 2.5-7 7-.5-4.5-2.5-6.5-7-7 4.5-.5 6.5-2.5 7-7z"/><path d="M19 2.5v4M17 4.5h4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-10-8-10-8a18 18 0 0 1 5.1-5.9"/><path d="M9.9 4.2A9 9 0 0 1 12 4c7 0 10 8 10 8a18 18 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9.5 4.6 4h14.8L21 9.5"/><path d="M3 9.5h18"/><path d="M4.5 9.5V20h15V9.5"/><path d="M9.5 20v-5.5h5V20"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 3.8 9.5 14.5 14.5 0 0 1-3.8 9.5 14.5 14.5 0 0 1-3.8-9.5A14.5 14.5 0 0 1 12 2.5z"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M15.5 9.2a6 6 0 1 1-6.3 6.3"/><path d="M9 6.5v5"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 13.5h7.5L11 22l9-11.5h-7.5z"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-2.4-1.6-2.4 1.6-2.2-1.6-2.2 1.6-2.4-1.6L5 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2.5v5M15 2.5v5"/><path d="M6 7.5h12v4a6 6 0 0 1-12 0z"/><path d="M12 17.5v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21s7.5-3.5 7.5-9.5V5.5L12 3 4.5 5.5v6C4.5 17.5 12 21 12 21z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/><path d="M11 8v3.5M11 14.3h.01"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.3 1.7-2 3-2s2.4.7 3 2"/><path d="M14.5 10h3.5M14.5 13.5h3.5"/></symbol>
+    <symbol id="i-filecheck" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/><path d="m9 15 2 2 4-4"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 11h-5a2 2 0 0 0 0 4h5z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.5 21.5l-4-8-8-4z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6.5 9 6.5 9-6.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  </svg>
+
+  <!-- ===================== Header ===================== -->
+  <div class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="https://t.me/YOUR_TELEGRAM_HANDLE" target="_blank" rel="noopener">Telegram: <b>Handle to be added</b></a>
+      <i class="sep" aria-hidden="true"></i>
+      <a href="mailto:YOUR_EMAIL?subject=Partnership%20enquiry%20%7C%20nsfwpay.ai&amp;body=Product%20type%3A%0AHow%20we%20sell%3A%0AMain%20user%20regions%3A">Email: <b>Address to be added</b></a>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="nsfwpay.ai home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <defs><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6CB96"/><stop offset="1" stop-color="#C7A262"/></linearGradient></defs>
+          <rect width="32" height="32" rx="9" fill="url(#bm)"/>
+          <circle cx="16" cy="13" r="4" fill="#0B1222"/>
+          <path d="M14.2 15.6 12.6 24h6.8l-1.6-8.4z" fill="#0B1222"/>
+        </svg>
+        <span>nsfwpay<span class="brand-tld">.ai</span></span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#top" class="is-active">Home</a>
+        <a href="#who">Who it's for</a>
+        <a href="#challenges">Payment challenges</a>
+        <a href="#offer">What we offer</a>
+        <a href="#compliance">Risk &amp; compliance</a>
+        <a href="#how">How we work</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <a class="btn btn-brass btn-sm header-cta" href="#contact">Talk to sales</a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Open menu">
+      <label for="nav-toggle" class="burger" aria-hidden="true"><span></span></label>
+      <div class="mobile-menu" onclick="if(event.target.closest('a')){document.getElementById('nav-toggle').checked=false}">
+        <a href="#top">Home</a>
+        <a href="#who">Who it's for</a>
+        <a href="#challenges">Payment challenges</a>
+        <a href="#offer">What we offer</a>
+        <a href="#compliance">Risk &amp; compliance</a>
+        <a href="#how">How we work</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+        <p class="mobile-contact">Telegram: <b>Handle to be added</b><br>Email: <b>Address to be added</b></p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===================== Hero ===================== -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="pill"><span class="pill-dot" aria-hidden="true"></span>Payment gateway for AI NSFW products</p>
+          <h1><span class="line">Checkout for the</span> <span class="line"><em>after-dark</em> side of AI.</span></h1>
+          <p class="lede">nsfwpay.ai is a payment gateway built specifically for AI NSFW products, serving AI companions, NSFW image and video generation, and adult creator and API platforms. Partnerships are handled privately, directly with our sales team.</p>
+
+          <ul class="tags" aria-label="Who we serve">
+            <li>AI companions</li>
+            <li>NSFW image generation</li>
+            <li>NSFW video generation</li>
+            <li>Adult creator platforms</li>
+            <li>API platforms</li>
+          </ul>
+
+          <div class="contact-card">
+            <p class="contact-card-head">Talk to sales directly <span>Telegram or email</span></p>
+            <div class="contact-tiles">
+              <a class="tile" href="https://t.me/YOUR_TELEGRAM_HANDLE" target="_blank" rel="noopener">
+                <span class="brass-tile"><svg class="ic"><use href="#i-send"/></svg></span>
+                <span><small>Telegram</small><strong>Handle to be added</strong></span>
+              </a>
+              <a class="tile" href="mailto:YOUR_EMAIL?subject=Partnership%20enquiry%20%7C%20nsfwpay.ai&amp;body=Product%20type%3A%0AHow%20we%20sell%3A%0AMain%20user%20regions%3A">
+                <span class="brass-tile"><svg class="ic"><use href="#i-mail"/></svg></span>
+                <span><small>Email</small><strong>Address to be added</strong></span>
+              </a>
+            </div>
+            <p class="fine">No self-serve signup. Every partnership starts with a conversation. When you reach out, a short note on your product type, how you sell, and your main user regions is enough.</p>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn btn-brass" href="#contact">Talk to sales</a>
+            <a class="btn btn-ghost" href="#how">See how onboarding works</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="stage" role="img" aria-label="A private checkout card on a softly lit stage between parted curtains">
+            <div class="spot"></div>
+            <div class="floor"></div>
+            <div class="drape-wrap left"><div class="drape"></div></div>
+            <div class="drape-wrap right"><div class="drape"></div></div>
+            <span class="tieback left"></span>
+            <span class="tieback right"></span>
+            <div class="valance-wrap"><div class="valance"></div></div>
+            <span class="stage-lock"><svg class="ic"><use href="#i-lock"/></svg></span>
+            <div class="checkout" aria-hidden="true">
+              <div class="co-head"><span>Private checkout</span><span class="chip"></span></div>
+              <p class="co-label">Amount due</p>
+              <p class="co-amount">$ &mdash;</p>
+              <span class="co-bar"></span>
+              <span class="co-bar short"></span>
+              <span class="co-btn"><svg class="ic"><use href="#i-lock"/></svg>Pay securely</span>
+            </div>
+          </div>
+          <a class="stage-cta" href="#contact">
+            <span>
+              <strong>Talk to sales to get started</strong>
+              <small>Telegram / email <i aria-hidden="true"></i> Direct line to sales</small>
+            </span>
+            <span class="stage-cta-ic"><svg class="ic"><use href="#i-arrow"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Who it's for ===================== -->
+    <section class="section" id="who">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Built for the products<br><em>mainstream payments leave out.</em></h2>
+          <p>For companies building adult AI products, from consumer creator sites to API platforms.</p>
+        </div>
+        <div class="trio">
+          <article class="trio-item">
+            <span class="ic-tile"><svg class="ic"><use href="#i-chat"/></svg></span>
+            <h3>AI companion products</h3>
+            <p>Chat and character-interaction products, typically monetized through memberships, credits, or premium content.</p>
+          </article>
+          <article class="trio-item">
+            <span class="ic-tile"><svg class="ic"><use href="#i-image"/></svg></span>
+            <h3>NSFW image &amp; video generation</h3>
+            <p>Consumer generation sites and creator tools that sell generation time, templates, or credit packs.</p>
+          </article>
+          <article class="trio-item">
+            <span class="ic-tile"><svg class="ic"><use href="#i-layers"/></svg></span>
+            <h3>Adult creator &amp; API platforms</h3>
+            <p>Creator platforms and API platforms that offer these capabilities to others, serving adult AI businesses that want a dedicated payment partner.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Payment challenges ===================== -->
+    <section class="section" id="challenges">
+      <div class="wrap why">
+        <div class="why-statement velvet">
+          <h2>Why is it so hard for<br><em>adult AI products to get paid?</em></h2>
+          <p>Payment providers generally treat adult content as a category that needs separate review. Mainstream payment rails usually don't accept adult businesses, and often apply additional restrictions to AI-generated adult content. These products rarely connect to standard processors.</p>
+          <p class="why-close">That is why nsfwpay.ai exists for AI NSFW products: sales first learns about your business, then works out how a partnership could look.</p>
+        </div>
+        <ul class="why-list">
+          <li>
+            <span class="ic-tile"><svg class="ic"><use href="#i-ban"/></svg></span>
+            <div><h3>Category restrictions</h3><p>Adult businesses are a restricted category on most mainstream payment rails, and standard applications are often declined.</p></div>
+          </li>
+          <li>
+            <span class="ic-tile"><svg class="ic"><use href="#i-sparkle"/></svg></span>
+            <div><h3>AI-generated content</h3><p>Generative AI raises new review concerns, and AI adult content often calls for an even more specific assessment.</p></div>
+          </li>
+          <li>
+            <span class="ic-tile"><svg class="ic"><use href="#i-alert"/></svg></span>
+            <div><h3>Unstable processing</h3><p>Even once connected, changes in category policy can cut off a processor, disrupting recurring revenue from subscriptions and credit packs.</p></div>
+          </li>
+          <li>
+            <span class="ic-tile"><svg class="ic"><use href="#i-eyeoff"/></svg></span>
+            <div><h3>Privacy concerns</h3><p>Users want their billing details kept discreet, and merchants care whether the billing descriptor affects conversion.</p></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== What we offer ===================== -->
+    <section class="section" id="offer">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Payment partnerships built around <em>how you charge.</em></h2>
+          <p>Adult AI products usually earn revenue from membership subscriptions, credit packs, or pay-per-use. We discuss a partnership based on your product and billing model, so payments fit the way your business works.</p>
+        </div>
+        <div class="ledger">
+          <article class="cell">
+            <span class="ic-tile"><svg class="ic"><use href="#i-store"/></svg></span>
+            <h3>Merchant accounts</h3>
+            <p>Discuss merchant account partnerships for AI companions, NSFW generation, and adult creator platforms. Account setups are planned around your product and business model, rather than a generic e-commerce template.</p>
+          </article>
+          <article class="cell">
+            <span class="ic-tile"><svg class="ic"><use href="#i-card"/></svg></span>
+            <h3>Card payments</h3>
+            <p>Users check out with a bank card, covering subscription renewals, credit pack purchases, and one-time payments.</p>
+          </article>
+          <article class="cell">
+            <span class="ic-tile"><svg class="ic"><use href="#i-globe"/></svg></span>
+            <h3>Local payment methods</h3>
+            <p>Local payment methods for users in different regions can be discussed, so international users can pay the way they are used to. Available methods are confirmed with sales.</p>
+          </article>
+          <article class="cell">
+            <span class="ic-tile"><svg class="ic"><use href="#i-repeat"/></svg></span>
+            <h3>Subscription billing</h3>
+            <p>Membership or subscription models billed on a recurring cycle. We can discuss renewals, retries after failed charges, and cancellation flows to reduce disputes from forgotten renewals.</p>
+          </article>
+          <article class="cell">
+            <span class="ic-tile"><svg class="ic"><use href="#i-coins"/></svg></span>
+            <h3>Token or credit packs</h3>
+            <p>One-time purchases of token, credit, or usage packs, suited to products that charge by generation or interaction.</p>
+          </article>
+          <article class="cell">
+            <span class="ic-tile"><svg class="ic"><use href="#i-zap"/></svg></span>
+            <h3>Pay-per-use</h3>
+            <p>Charging per generation or per use. If transactions are small and frequent, we can also look at moving to credit packs.</p>
+          </article>
+          <article class="cell wide">
+            <span class="ic-tile"><svg class="ic"><use href="#i-receipt"/></svg></span>
+            <h3>Discreet billing descriptors</h3>
+            <p>Set a neutral, discreet name on user billing statements to protect user privacy and reduce disputes caused by unrecognized charges. The name must meet card network requirements for billing descriptors.</p>
+          </article>
+          <article class="cell wide">
+            <span class="ic-tile"><svg class="ic"><use href="#i-plug"/></svg></span>
+            <h3>Integration with your product</h3>
+            <p>Checkout can work with your existing website, app, or API. Common approaches include hosted checkout pages, embedded forms, and API integration; the exact approach is decided in conversation.</p>
+          </article>
+          <div class="cell ledger-cta">
+            <p>Not sure which billing model fits your product? <strong>Send your product type and how you sell to sales</strong>, and we'll work out the partnership together.</p>
+            <a class="btn btn-brass btn-sm" href="#contact">Talk to sales</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Risk & compliance ===================== -->
+    <section class="section" id="compliance">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Risk and compliance,<br><em>for steadier payments.</em></h2>
+          <p>Accepting payments for adult AI products means dealing with chargebacks, fraud, age verification, and content compliance. Here are the areas we work through in a partnership.</p>
+        </div>
+        <div class="ledger ledger-2">
+          <article class="cell">
+            <span class="ic-tile"><svg class="ic"><use href="#i-shield"/></svg></span>
+            <div><h3>Chargeback handling</h3><p>Reduce chargebacks from subscriptions and trial conversions through alerts and handling before a dispute, clear billing descriptors, and smooth cancellation flows. We help gather materials such as subscription terms and communication records.</p></div>
+          </article>
+          <article class="cell">
+            <span class="ic-tile"><svg class="ic"><use href="#i-scan"/></svg></span>
+            <div><h3>Fraud screening</h3><p>Identify risks such as stolen cards, bulk sign-ups, and unusually frequent small transactions, while minimizing friction for genuine paying users, helping keep the account's chargeback ratio healthy.</p></div>
+          </article>
+          <article class="cell">
+            <span class="ic-tile"><svg class="ic"><use href="#i-id"/></svg></span>
+            <div><h3>Age verification</h3><p>Before partnering, we confirm together how user age verification works, including how users are confirmed to be adults at sign-up or payment, and what documentation needs to be prepared.</p></div>
+          </article>
+          <article class="cell">
+            <span class="ic-tile"><svg class="ic"><use href="#i-filecheck"/></svg></span>
+            <div><h3>Content compliance</h3><p>Confirm together how content is moderated, how prohibited content is restricted, and which materials a partnership review may require, such as a content policy, terms of service, and age verification documentation.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Direct line band ===================== -->
+    <section class="section band-section" aria-labelledby="fit-title">
+      <div class="wrap">
+        <div class="band velvet">
+          <div class="band-copy">
+            <p class="pill"><span class="pill-dot" aria-hidden="true"></span>Direct line to sales</p>
+            <h2 id="fit-title">Want to know if your<br><em>product is a fit?</em></h2>
+            <p>Contact sales directly and tell us your product type, how you sell, and your main user regions. We'll reply with the next steps.</p>
+          </div>
+          <div class="contact-stack">
+            <div class="contact-row">
+              <span class="brass-tile"><svg class="ic"><use href="#i-send"/></svg></span>
+              <span><small>Telegram</small><strong>Handle to be added</strong></span>
+              <a class="btn btn-brass btn-sm" href="https://t.me/YOUR_TELEGRAM_HANDLE" target="_blank" rel="noopener">Contact on Telegram</a>
+            </div>
+            <div class="contact-row">
+              <span class="brass-tile"><svg class="ic"><use href="#i-mail"/></svg></span>
+              <span><small>Email</small><strong>Address to be added</strong></span>
+              <a class="btn btn-ghost btn-sm" href="mailto:YOUR_EMAIL?subject=Partnership%20enquiry%20%7C%20nsfwpay.ai&amp;body=Product%20type%3A%0AHow%20we%20sell%3A%0AMain%20user%20regions%3A">Contact by email</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== How we work ===================== -->
+    <section class="section" id="how">
+      <div class="wrap how">
+        <div class="how-intro">
+          <h2>A sales-led<br><em>partnership.</em></h2>
+          <p>This is not a self-serve signup. Merchants contact the team first, and onboarding is handled in conversation. The exact steps and timing of each stage are confirmed with sales.</p>
+          <a class="btn btn-brass" href="#contact">Talk to sales</a>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-num" aria-hidden="true">1</span>
+            <div><h3>Reach out first</h3><p>Contact us on Telegram or by email, and briefly describe your product type, what you sell (such as subscriptions or credit packs), and your main user regions.</p></div>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">2</span>
+            <div><h3>Talk with sales</h3><p>We confirm whether your business is a fit and discuss billing models, how checkout should work, and topics such as chargebacks, fraud screening, age verification, and content compliance. Sales also explains fees and settlement arrangements.</p></div>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">3</span>
+            <div><h3>Go live together once confirmed</h3><p>Once both sides agree on the scope of the partnership, fees, settlement, and other terms, we complete integration and launch with your team.</p></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== Terms ===================== -->
+    <section class="section" id="terms">
+      <div class="wrap terms">
+        <div class="terms-intro">
+          <h2>Partnership <em>terms,</em> made clear in conversation.</h2>
+          <p>Fees, settlement cycles, and supported payment methods depend on your business type, transaction volume, and user regions. Before a partnership is confirmed, sales will walk you through these terms.</p>
+          <p class="terms-link">Want to know the fees and settlement terms that fit your business? <a href="#contact">Contact sales on Telegram or by email</a></p>
+        </div>
+        <div class="statement">
+          <div class="statement-row">
+            <div class="statement-name"><span class="ic-tile"><svg class="ic"><use href="#i-wallet"/></svg></span><h3>Fees</h3></div>
+            <p>We don't publish a standard rate on this page. Sales will consider your business type, transaction volume, and processing needs to propose a partnership and explain how fees are made up.</p>
+          </div>
+          <div class="statement-row">
+            <div class="statement-name"><span class="ic-tile"><svg class="ic"><use href="#i-clock"/></svg></span><h3>Settlement cycle</h3></div>
+            <p>Settlement arrangements depend on your business and the partnership plan, and are explained to you before a partnership is confirmed.</p>
+          </div>
+          <div class="statement-row">
+            <div class="statement-name"><span class="ic-tile"><svg class="ic"><use href="#i-globe"/></svg></span><h3>Payment methods</h3></div>
+            <p>Discussions cover card payments, local payment methods, and models such as subscriptions, credit packs, and pay-per-use. What is available is confirmed based on your user regions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== FAQ ===================== -->
+    <section class="section" id="faq">
+      <div class="wrap faq">
+        <h2 class="faq-title">Frequently asked<br><em>questions</em></h2>
+        <div class="faq-list">
+          <details open>
+            <summary>Which products does nsfwpay.ai serve?<span class="faq-ic" aria-hidden="true"></span></summary>
+            <p>AI NSFW products, specifically including AI companions, NSFW image and video generation, and adult creator platforms and API platforms. Whether your business is a fit is confirmed in conversation with sales.</p>
+          </details>
+          <details>
+            <summary>Can I sign up online and get started right away?<span class="faq-ic" aria-hidden="true"></span></summary>
+            <p>No. We don't offer self-serve signup; every partnership starts with a conversation with sales. Please contact us on Telegram or by email.</p>
+          </details>
+          <details>
+            <summary>Which payment methods and billing models are supported?<span class="faq-ic" aria-hidden="true"></span></summary>
+            <p>We can discuss card payments and local payment methods. Billing models include subscriptions, token or credit packs, and pay-per-use. The exact scope of support is confirmed with sales based on your product and user regions.</p>
+          </details>
+          <details>
+            <summary>What are the fees and settlement cycle?<span class="faq-ic" aria-hidden="true"></span></summary>
+            <p>Standard fees and settlement cycles aren't published here. They depend on your business type, transaction volume, and user regions, and sales will explain them before a partnership is confirmed. Please contact sales on Telegram or by email to learn more.</p>
+          </details>
+          <details>
+            <summary>How are chargebacks, age verification, and content compliance handled?<span class="faq-ic" aria-hidden="true"></span></summary>
+            <p>For chargebacks, a partnership focuses on alerts and handling before a dispute, clear billing descriptors, and cancellation flows, with help gathering materials if a dispute occurs. Fraud screening identifies unusual transactions such as stolen cards and bulk sign-ups. Age verification and content compliance requirements are confirmed together before partnering, including user age verification, content policies, and age verification documentation.</p>
+          </details>
+          <details>
+            <summary>What name will appear on the billing statement?<span class="faq-ic" aria-hidden="true"></span></summary>
+            <p>A neutral, discreet name can be set on user billing statements to protect user privacy and reduce disputes caused by unrecognized charges. The exact name must meet card network requirements for billing descriptors and is confirmed in the partnership.</p>
+          </details>
+          <details>
+            <summary>How long does onboarding take?<span class="faq-ic" aria-hidden="true"></span></summary>
+            <p>It depends on your business and how the conversation progresses, so we don't commit to a timeline here. The specific schedule is confirmed with sales.</p>
+          </details>
+          <details>
+            <summary>What should I share when I first get in touch?<span class="faq-ic" aria-hidden="true"></span></summary>
+            <p>A brief description of your product type, what you sell, and your main user regions is enough. Any other materials are requested as needed during the conversation.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Contact ===================== -->
+    <section class="section" id="contact">
+      <div class="wrap">
+        <div class="finale">
+          <div class="spot"></div>
+          <div class="drape-wrap left"><div class="drape"></div></div>
+          <div class="drape-wrap right"><div class="drape"></div></div>
+          <div class="valance-wrap"><div class="valance"></div></div>
+
+          <div class="finale-inner">
+            <div class="finale-copy">
+              <p class="pill"><span class="pill-dot" aria-hidden="true"></span>Business contact</p>
+              <h2>Let's talk<br><em>behind the curtain.</em></h2>
+              <p>Every partnership starts with a private conversation. Contact sales on Telegram or by email, and a member of our team will reply.</p>
+              <ul class="share-list">
+                <li><span class="check"><svg class="ic"><use href="#i-check"/></svg></span>Your product type, such as AI companions, image or video generation, or creator platforms</li>
+                <li><span class="check"><svg class="ic"><use href="#i-check"/></svg></span>How you sell, such as subscriptions, credit packs, or pay-per-use</li>
+                <li><span class="check"><svg class="ic"><use href="#i-check"/></svg></span>Your main user regions</li>
+              </ul>
+            </div>
+            <div>
+              <div class="contact-stack">
+                <div class="contact-row lg">
+                  <span class="brass-tile"><svg class="ic"><use href="#i-send"/></svg></span>
+                  <span><small>Telegram</small><strong>Handle to be added</strong></span>
+                  <a class="btn btn-brass btn-sm" href="https://t.me/YOUR_TELEGRAM_HANDLE" target="_blank" rel="noopener">Contact on Telegram</a>
+                </div>
+                <div class="contact-row lg">
+                  <span class="brass-tile"><svg class="ic"><use href="#i-mail"/></svg></span>
+                  <span><small>Email</small><strong>Address to be added</strong></span>
+                  <a class="btn btn-ghost btn-sm" href="mailto:YOUR_EMAIL?subject=Partnership%20enquiry%20%7C%20nsfwpay.ai&amp;body=Product%20type%3A%0AHow%20we%20sell%3A%0AMain%20user%20regions%3A">Contact by email</a>
+                </div>
+              </div>
+              <p class="fine">No self-serve signup; sales works with you directly. For a first message, a short note on the three points above is enough.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== Footer ===================== -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 nsfwpay.ai</span>
+      <span>Payment gateway for AI NSFW products<i class="sep" aria-hidden="true"></i>Sales contact only</span>
+      <span>Telegram: <b>Handle to be added</b><i class="sep" aria-hidden="true"></i>Email: <b>Address to be added</b></span>
+    </div>
+  </footer>
+
+</body>
+</html>
