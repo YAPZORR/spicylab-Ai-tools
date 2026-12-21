@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nsfwbox API — Model Square, Details & Studio redesign</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5/500.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5/600.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-mono@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-mono@5/500.css">
 <style>
@@ -424,6 +426,163 @@ body{background:#050506;color:var(--tx);font-family:var(--sans);-webkit-font-smo
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1c1c22;border:1px solid var(--line2);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:999}
 .toast.show{opacity:1;transform:translateX(-50%)}
 
+
+/* ================= THEME: nsfwpay-style plum & pink ================= */
+:root{
+  --bg:#14060e; --bg2:rgba(22,7,15,.75); --card:rgba(34,10,23,.7); --card2:rgba(46,13,31,.7);
+  --line:rgba(255,140,190,.10); --line2:rgba(255,140,190,.18); --line3:rgba(255,160,205,.3);
+  --tx:#fbeff5; --tx2:#cfb0bf; --tx3:#96748a;
+  --acc:#ff4d9d; --acc2:#ff8cc0; --accbg:rgba(255,77,157,.12); --amber:#ff9fca;
+  --serif:"Cormorant Garamond","Cormorant",Georgia,"Times New Roman",serif;
+  --sans:"Figtree","Geist Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body{background:#0d0409}
+em{font-style:italic;color:var(--acc2)}
+.sc-head{border-color:rgba(255,140,190,.1);background:radial-gradient(900px 380px at 8% -10%,rgba(255,61,139,.24),transparent 70%),radial-gradient(800px 340px at 95% 0%,rgba(150,20,90,.28),transparent 70%),#0d0409}
+.sc-head h1{font-family:var(--serif);font-weight:500;font-size:60px;letter-spacing:-.01em;line-height:1.02;max-width:1100px}
+.sc-kick{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:12.5px;color:#ffc6de;border:1px solid var(--line2);border-radius:999px;padding:5px 12px;background:rgba(255,77,157,.06)}
+.sec{border-color:rgba(255,140,190,.08)}
+.sec-h h2{font-family:var(--serif);font-weight:500;font-size:38px;letter-spacing:-.005em}
+.sec-n{color:var(--acc2)}
+.sec-h li,.sc-bar a{border-color:rgba(255,140,190,.16);background:rgba(40,10,25,.55)}
+.lbl-row{color:var(--tx3)}
+.browser{border:1px solid rgba(255,140,190,.18);border-radius:22px;background:var(--bg);box-shadow:0 40px 120px -40px rgba(0,0,0,.95),0 0 0 6px rgba(255,77,157,.03)}
+.mob-row{align-items:flex-start;gap:40px}
+.stage+.lbl-row{margin-top:64px}
+.phone{background:linear-gradient(160deg,#3c1529,#170810);box-shadow:0 0 0 1px rgba(255,140,190,.22),0 50px 100px -30px rgba(0,0,0,.9)}
+.screen{height:auto;background:#170710}
+.sbar{background:#1a0812}
+.scr{overflow:visible}
+.home-ind{position:relative;left:auto;bottom:auto;transform:none;margin:14px auto 10px}
+
+.app{background:
+  radial-gradient(1100px 700px at 0% 0%,rgba(160,22,85,.38),transparent 62%),
+  radial-gradient(1000px 900px at 100% 35%,rgba(125,16,72,.3),transparent 62%),
+  radial-gradient(900px 700px at 25% 100%,rgba(110,12,62,.28),transparent 62%),
+  #13060d;isolation:isolate;overflow:hidden}
+.app::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.85;background-image:
+  radial-gradient(1.3px 1.3px at 7% 12%,rgba(255,255,255,.75),transparent 70%),
+  radial-gradient(1px 1px at 23% 64%,rgba(255,255,255,.55),transparent 70%),
+  radial-gradient(1.6px 1.6px at 41% 30%,rgba(255,220,235,.8),transparent 70%),
+  radial-gradient(1px 1px at 58% 82%,rgba(255,255,255,.5),transparent 70%),
+  radial-gradient(1.2px 1.2px at 71% 18%,rgba(255,255,255,.6),transparent 70%),
+  radial-gradient(1px 1px at 86% 55%,rgba(255,255,255,.5),transparent 70%),
+  radial-gradient(1.4px 1.4px at 93% 91%,rgba(255,210,230,.7),transparent 70%),
+  radial-gradient(1px 1px at 14% 92%,rgba(255,255,255,.45),transparent 70%),
+  radial-gradient(1px 1px at 50% 50%,rgba(255,255,255,.4),transparent 70%);
+  background-size:460px 460px}
+.app>*{position:relative;z-index:1}
+.app>.tn{position:sticky;z-index:20}
+
+.util{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:8px 40px;font-size:12px;color:var(--tx3);border-bottom:1px solid var(--line)}
+.util b{color:var(--tx2);font-weight:500}
+.util .live{display:flex;gap:7px;align-items:center;color:var(--tx2)}
+.util .live::before{content:"";width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+.util i{width:1px;height:11px;background:var(--line2)}
+.tn{background:rgba(20,6,13,.72);border-color:var(--line)}
+.logo{font-family:var(--sans);font-weight:700;letter-spacing:-.01em}
+.logo .pk{color:var(--acc)}
+.logo-mk{background:linear-gradient(180deg,#ff63aa,#e0337f);border-radius:9px;display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(255,77,157,.8)}
+.logo-mk::after{display:none}
+.tn-links a{border-radius:999px;padding:7px 13px}
+.tn-links a.on{background:linear-gradient(180deg,#ff5aa6,#e8378b);color:#fff;box-shadow:0 8px 20px -8px rgba(255,77,157,.85)}
+.tn-links a.on small{color:rgba(255,255,255,.75)}
+.btn{border-radius:999px;background:rgba(255,255,255,.03);border-color:var(--line2)}
+.btn.acc{background:linear-gradient(180deg,#ff63aa,#e8378b);box-shadow:0 12px 30px -12px rgba(255,77,157,.95),inset 0 1px 0 rgba(255,255,255,.3)}
+.ib{border-radius:12px;border-color:var(--line2)}
+.seg{border-radius:999px;background:rgba(20,6,13,.6);border-color:var(--line2)}
+.seg button{border-radius:999px}
+.seg button.on{background:rgba(255,77,157,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,77,157,.4)}
+.tg{border-radius:999px;border-color:rgba(255,140,190,.26);color:#ecd0dd;background:rgba(255,77,157,.04)}
+.bill{background:rgba(255,77,157,.12);color:#ff9fca;border-radius:999px;padding:0 10px;border:1px solid rgba(255,77,157,.28)}
+.aff{color:#ff9fca;background:rgba(255,77,157,.1);border-color:rgba(255,77,157,.3);border-radius:999px}
+.lbl{color:#a9849a}
+.chip{border-radius:999px;border-color:var(--line2)}
+.chip.on{background:rgba(255,77,157,.16);border-color:rgba(255,77,157,.6)}
+.kick{display:inline-flex;gap:7px;align-items:center;height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,77,157,.07);font-size:12.5px;color:#ffc6de;margin-bottom:18px}
+.kick i{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.serif,.sq-hero h1,.dh-r h2,.gn-title h1,.tpl-h h2,.pn-bar h3,.mc-name,.htile b,.fcta h3{font-family:var(--serif);font-weight:500;letter-spacing:-.005em}
+.sq-hero{align-items:center;padding-top:72px}
+.sq-hero h1{font-size:76px;line-height:.98}
+.sq-hero h1 em{display:block}
+.sq-hero p{font-size:16px;max-width:620px;line-height:1.65;margin-top:18px}
+.htiles{display:flex;flex-direction:column;gap:12px;width:460px;flex:none}
+.htile{display:flex;gap:16px;align-items:center;padding:14px 18px;border:1px solid var(--line2);border-radius:18px;background:rgba(30,9,20,.6)}
+.hic{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,77,157,.4);display:grid;place-items:center;color:var(--acc2);background:rgba(255,77,157,.08);flex:none}
+.htile b{display:block;font-size:25px;line-height:1.05}
+.htile span{font-size:12.5px;color:var(--tx3)}
+.sq-search{border-radius:999px;background:rgba(30,9,20,.65);border-color:var(--line2);margin-top:48px}
+.sq-tab.on{border-color:var(--acc)}
+.fr.on .cb{background:var(--acc);border-color:var(--acc)}
+.sort{border-radius:999px;border-color:var(--line2)}
+.mcard{background:linear-gradient(180deg,rgba(54,15,35,.78),rgba(24,7,16,.82));border-color:var(--line2);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,190,220,.07)}
+.mcard:hover{border-color:rgba(255,77,157,.45)}
+.cover{border-radius:15px}
+.mc-name{font-size:24px;line-height:1.1}
+.mc-price{border-color:var(--line)}
+.pager button{border-radius:999px;border-color:var(--line2)}
+.pager button.on{background:linear-gradient(180deg,#ff63aa,#e8378b);border-color:transparent}
+.more{display:flex;justify-content:center;margin-top:22px}
+/* footer like reference */
+.ft{border-top:1px solid var(--line);margin-top:20px}
+.ft-in{max-width:1600px;margin:0 auto;padding:56px 40px 0;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px}
+.ft-brand p{color:var(--tx3);font-size:13.5px;line-height:1.6;margin:16px 0 14px;max-width:300px}
+.ft-brand div{font-size:12.5px;color:var(--tx3);margin-top:6px}.ft-brand div b{color:var(--tx2);font-weight:500}
+.ft h6{font:500 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--tx2);margin-bottom:16px}
+.ft a{display:block;color:var(--tx3);font-size:13.5px;margin-bottom:11px}
+.ft-bot{max-width:1600px;margin:36px auto 0;padding:22px 40px 30px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:12.5px;color:var(--tx3)}
+.ft-bot b{color:var(--tx2);font-weight:500}
+/* panels */
+.panel,.inp,.out,.stats,.dr-hero,.qg-out,.sq-search,.reqbody{background:rgba(32,9,21,.66);border-color:var(--line2)}
+.bp,.grp-row,.ep,.rowsel,.notice,.kv,.urlin,.drop .add,.seedin,.selb{background:rgba(18,5,12,.55);border-color:var(--line2)}
+.code{background:rgba(10,3,7,.8);border-color:var(--line2)}
+.ta{background:rgba(14,4,10,.7);border-color:var(--line2);border-radius:16px}
+.panel,.inp,.out{border-radius:24px}
+.inp-foot{background:rgba(30,9,20,.95);border-radius:0 0 24px 24px;border-color:var(--line)}
+.pn-bar{border-color:var(--line)}
+.pn-bar h3{font-size:25px}
+.dt-shell{height:auto;min-height:1036px}
+.dt-bg{filter:blur(8px) brightness(.5) saturate(.9)}
+.dt-ov{background:rgba(14,3,9,.55)}
+.drawer{position:relative;margin-left:auto;top:auto;right:auto;bottom:auto;overflow:visible;min-height:1036px;background:linear-gradient(180deg,#22091a,#150610);border-color:var(--line2)}
+.dr-hero{border-radius:26px;background:radial-gradient(520px 240px at 100% 0%,rgba(255,77,157,.18),transparent 70%),rgba(36,10,24,.8)}
+.dh-r h2{font-size:42px;line-height:1}
+.dr-tabs{background:transparent;position:relative}
+.tabs4{border-radius:999px;background:rgba(18,5,12,.6);border-color:var(--line2)}
+.tabs4 button{border-radius:999px}
+.tabs4 button.on{background:rgba(255,77,157,.14);box-shadow:inset 0 0 0 1px rgba(255,77,157,.38)}
+.tabs4 button.gen.on{background:linear-gradient(180deg,#ff63aa,#e8378b);box-shadow:0 10px 24px -10px rgba(255,77,157,.9)}
+.tabs4 .dot{background:#fff;color:#e8378b}
+.stat .ico{border:1px solid rgba(255,77,157,.35);background:rgba(255,77,157,.08);color:var(--acc2);border-radius:10px}
+.stat+.stat{border-color:var(--line2)}
+.bp-v{font-family:var(--serif);font-size:44px;font-weight:500}
+.ex-row{border-color:var(--line)}
+.cta-row{border-radius:20px;background:linear-gradient(100deg,rgba(255,77,157,.2),rgba(120,20,70,.18));border-color:rgba(255,77,157,.38)}
+.cta-ic{background:linear-gradient(180deg,#ff63aa,#e0337f);color:#fff;border-radius:12px}
+.cta-row b{font-family:var(--serif);font-weight:500;font-size:21px}
+.uptime i{background:rgba(255,140,190,.08)}
+.dr-foot{background:rgba(26,8,18,.95)!important}
+.gn-head{padding-top:44px}
+.gn-title h1{font-size:46px;line-height:1}
+.gn-tabs{border-color:var(--line)}
+.gn-tabs>button.on{border-color:var(--acc)}
+.runbtn{border-radius:999px;background:linear-gradient(180deg,#ff63aa,#e8378b)}
+.if-2 .ib{border-radius:999px}
+.unc{border-color:rgba(255,77,157,.5)}
+.modelrow{border-color:rgba(255,77,157,.38);background:linear-gradient(90deg,rgba(255,77,157,.14),rgba(18,5,12,.55) 70%)}
+.media-wrap{background:repeating-conic-gradient(rgba(40,10,26,.7) 0 25%,rgba(24,6,16,.7) 0 50%) 0 0/22px 22px;border-radius:18px}
+.tpl-sec{border-color:var(--line)}
+.tpl-h h2{font-size:38px}
+.tcat{border-color:var(--line2)}
+.tcat.on{background:linear-gradient(180deg,#ff63aa,#e8378b);border-color:transparent}
+.tpl.txt .cover{background:rgba(30,9,20,.7);border-color:var(--line2)}
+.adult{border-color:var(--line)}
+.studio-pill{border-color:rgba(255,77,157,.4)}
+.bal b{color:var(--acc2)}
+.bal,.user{border-color:var(--line2);border-radius:999px}
+.f-seedance{--c1:#8b5cf6;--c2:#ec4899;--c3:#60a5fa}
+.f-wan{--c1:#2dd4bf;--c2:#a855f7;--c3:#f0abfc}
+
 /* ================= MOBILE (container ≤ 640px) ================= */
 @container app (max-width:640px){
   .only-d{display:none!important}
@@ -523,6 +682,26 @@ body{background:#050506;color:var(--tx);font-family:var(--sans);-webkit-font-smo
   .tpl{width:132px;flex:none}
   .adult{flex-wrap:wrap;padding-bottom:40px}
   .adult span:last-child{margin-left:42px}
+
+  .util{display:none}
+  .sq-hero{padding-top:28px}
+  .sq-hero h1{font-size:44px}
+  .sq-hero p{font-size:14px;margin-top:12px}
+  .htiles{width:auto;margin-top:22px;gap:10px}
+  .htile{padding:12px 14px}.htile b{font-size:21px}
+  .sq-search{margin-top:22px}
+  .mc-name{font-size:22px}
+  .ft-in{grid-template-columns:1fr 1fr;padding:36px 16px 0;gap:28px}
+  .ft-brand{grid-column:1/-1}
+  .ft-bot{flex-direction:column;gap:8px;padding:20px 16px 26px}
+  .dt-shell,.drawer{min-height:0}
+  .dh-r h2{font-size:34px}
+  .gn-head{padding-top:20px}
+  .gn-title h1{font-size:30px}
+  .tpl-h h2{font-size:28px}
+  .pn-bar h3{font-size:22px}
+  .cta-row b{font-size:19px}
+  .code pre{white-space:pre-wrap;word-break:break-all}
 }
 </style>
 </head>
@@ -530,47 +709,58 @@ body{background:#050506;color:var(--tx);font-family:var(--sans);-webkit-font-smo
 
 <header class="sc-head">
   <div class="sc-kick"><i></i>Redesign proposal · Nsfwbox API</div>
-  <h1>Model Square, model details & generation studio</h1>
-  <p>Three linked screens, each at 1920px desktop and 390px mobile. The flow works: <b>Details</b> on a card opens that model's drawer, and <b>Use Now</b> or <b>Go to Use</b> loads it into the studio. Chips, tabs, templates and <b>Run</b> respond on every screen.</p>
+  <h1>Model Square, details <em>&amp; the studio behind them.</em></h1>
+  <p>Every screen and every tab is laid out in full below, at 1920px desktop and 390px mobile, with no scrolling inside the frames. The buttons still work: <b>Details</b> opens a model, and <b>Use Now</b> or <b>Go to Use</b> loads it into the studio.</p>
   <div class="sc-bar">
-    <a href="#s1"><b>01</b> Model Square cards</a>
-    <a href="#s2"><b>02</b> Model details + Generate tab</a>
+    <a href="#s1"><b>01</b> Model Square</a>
+    <a href="#s2"><b>02</b> Model details · 4 tabs</a>
     <a href="#s3"><b>03</b> Generation studio</a>
-    <div class="sc-scale"><button class="on" data-scale="fit">Fit to window</button><button data-scale="actual">Actual 1920px</button></div>
   </div>
 </header>
 
 <section class="sec" id="s1">
-  <div class="sec-h"><span class="sec-n">01</span><h2>Model Square — gallery cards</h2>
-    <ul><li>Cover-led card with type & spec chips</li><li>Friendly name + copyable model ID</li><li>"From" price with per-unit + example</li><li>Details + Use actions on every card</li><li>Checkbox filter rail · type tabs</li></ul></div>
-  <div class="lbl-row"><b>Desktop</b> · 1920 × auto</div>
-  <div class="stage"><div class="frame"><div class="browser"><div class="b-bar"><div class="b-dots"><i></i><i></i><i></i></div><div class="b-url">🔒 nsfwbox · /pricing</div></div><div class="app" data-page="square"></div></div></div></div>
+  <div class="sec-h"><span class="sec-n">01</span><h2>Model Square <em>— gallery cards</em></h2>
+    <ul><li>Cover-led card with type &amp; spec chips</li><li>Friendly name + copyable model ID</li><li>"From" price with per-unit + example</li><li>Details + Use actions on every card</li><li>Checkbox filter rail · type tabs</li></ul></div>
+  <div class="lbl-row"><b>Desktop</b> · 1920 · Model Square, page 1</div>
+  <div class="stage"><div class="frame"><div class="browser"><div class="app" data-page="square"></div></div></div></div>
   <div class="mob-row">
-    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · 390 × 844 · scrolls</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-page="square"></div></div><div class="home-ind"></div></div></div></div>
+    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · 390 · Model Square</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-mobile="1" data-page="square"></div></div><div class="home-ind"></div></div></div></div>
   </div>
 </section>
 
 <section class="sec" id="s2">
-  <div class="sec-h"><span class="sec-n">02</span><h2>Model details — drawer with Use Now + new Generate tab</h2>
-    <ul><li>Hero box with cover, price & <b>Use Now</b></li><li>Tabs: Overview · Performance · API · <b>Generate</b></li><li><b>Go to Use</b> inside the pricing box</li><li>Price examples with relative bars</li><li>Mobile: full-screen sheet + sticky CTA</li></ul></div>
-  <div class="lbl-row"><b>Desktop</b> · 1920 × 1080 · drawer scrolls</div>
-  <div class="stage"><div class="frame"><div class="browser"><div class="b-bar"><div class="b-dots"><i></i><i></i><i></i></div><div class="b-url">🔒 nsfwbox · /pricing?model=seedance-2.0-fast-nsfw</div></div><div class="app" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="overview"></div></div></div></div>
+  <div class="sec-h"><span class="sec-n">02</span><h2>Model details <em>— Use Now &amp; the new Generate tab</em></h2>
+    <ul><li>Hero box with cover, price &amp; <b>Use Now</b></li><li>Tabs: Overview · Performance · API · <b>Generate</b></li><li><b>Go to Use</b> inside the pricing box</li><li>Price examples with relative bars</li><li>Mobile: full-screen sheet + Use Now bar</li></ul></div>
+  <div class="lbl-row"><b>Desktop</b> · 1920 · Overview tab</div>
+  <div class="stage"><div class="frame"><div class="browser"><div class="app" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="overview"></div></div></div></div>
+  <div class="lbl-row"><b>Desktop</b> · 1920 · Performance tab</div>
+  <div class="stage"><div class="frame"><div class="browser"><div class="app" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="performance"></div></div></div></div>
+  <div class="lbl-row"><b>Desktop</b> · 1920 · API tab</div>
+  <div class="stage"><div class="frame"><div class="browser"><div class="app" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="api"></div></div></div></div>
+  <div class="lbl-row"><b>Desktop</b> · 1920 · Generate tab (new)</div>
+  <div class="stage"><div class="frame"><div class="browser"><div class="app" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="generate"></div></div></div></div>
   <div class="mob-row">
-    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · Overview tab</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="overview"></div></div><div class="home-ind"></div></div></div></div>
-    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · Generate tab</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="generate"></div></div><div class="home-ind"></div></div></div></div>
+    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · 390 · Overview</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-mobile="1" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="overview"></div></div><div class="home-ind"></div></div></div></div>
+    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · 390 · Performance</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-mobile="1" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="performance"></div></div><div class="home-ind"></div></div></div></div>
+    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · 390 · API</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-mobile="1" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="api"></div></div><div class="home-ind"></div></div></div></div>
+    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · 390 · Generate (new)</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-mobile="1" data-page="detail" data-model="seedance-2.0-fast-nsfw" data-tab="generate"></div></div><div class="home-ind"></div></div></div></div>
   </div>
 </section>
 
 <section class="sec" id="s3">
-  <div class="sec-h"><span class="sec-n">03</span><h2>Generation studio — playground layout</h2>
-    <ul><li>Model header + Playground · API · Readme · Examples · History</li><li>Input form / Output preview columns</li><li>"affects price" tags + live price on Run</li><li>Template library below the playground</li><li>Mobile: Input / Output switch + sticky Run</li></ul></div>
-  <div class="lbl-row"><b>Desktop</b> · 1920 × auto</div>
-  <div class="stage"><div class="frame"><div class="browser"><div class="b-bar"><div class="b-dots"><i></i><i></i><i></i></div><div class="b-url">🔒 nsfwbox · /studio/seedance-2.0-fast-nsfw</div></div><div class="app" data-page="gen" data-model="seedance-2.0-fast-nsfw"></div></div></div></div>
+  <div class="sec-h"><span class="sec-n">03</span><h2>Generation studio <em>— playground layout</em></h2>
+    <ul><li>Model header + Playground · API · Readme · Examples · History</li><li>Input form / Output preview columns</li><li>"affects price" tags + live price on Run</li><li>Template library below the playground</li><li>Mobile: Input / Output switch + Run bar</li></ul></div>
+  <div class="lbl-row"><b>Desktop</b> · 1920 · Video model · ready to run</div>
+  <div class="stage"><div class="frame"><div class="browser"><div class="app" data-page="gen" data-model="seedance-2.0-fast-nsfw"></div></div></div></div>
+  <div class="lbl-row"><b>Desktop</b> · 1920 · Image model · after a run</div>
+  <div class="stage"><div class="frame"><div class="browser"><div class="app" data-page="gen" data-model="seedream-5-0-pro-nsfw" data-done="1"></div></div></div></div>
   <div class="mob-row">
-    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · Input</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-page="gen" data-model="seedance-2.0-fast-nsfw" data-io="in"></div></div><div class="home-ind"></div></div></div></div>
-    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · Output after a run</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-page="gen" data-model="seedance-2.0-fast-nsfw" data-io="out" data-done="1"></div></div><div class="home-ind"></div></div></div></div>
+    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · 390 · Input</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-mobile="1" data-page="gen" data-model="seedance-2.0-fast-nsfw" data-io="in"></div></div><div class="home-ind"></div></div></div></div>
+    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · 390 · Output after a run</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-mobile="1" data-page="gen" data-model="seedance-2.0-fast-nsfw" data-io="out" data-done="1"></div></div><div class="home-ind"></div></div></div></div>
+    <div class="mob-col"><div class="lbl-row"><b>Mobile</b> · 390 · Image model · input</div><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><div class="island"></div><div class="sbar-r">SB</div></div><div class="scr"><div class="app" data-mobile="1" data-page="gen" data-model="seedream-5-0-pro-nsfw" data-io="in"></div></div><div class="home-ind"></div></div></div></div>
   </div>
 </section>
+
 <div class="toast" id="toast">Copied</div>
 
 <script>
@@ -674,14 +864,17 @@ function card(m){const p=priceInfo(m);return`<article class="mcard">${cover(m)}
 <div class="mc-price"><div><div class="pr-top"><span class="from">From</span><b>${p.main}</b></div><div class="unit">${p.unit}</div></div><div class="pr-r"><span class="bill">Task billing</span><span class="unit">${p.sub}</span></div></div>
 <div class="mc-foot"><span class="meta">${ic('layers',12)} default · ${m.ep.join(', ')}</span><div class="mc-btns"><button class="btn sm ghost" data-act="details" data-id="${m.id}">Details</button><button class="btn sm acc" data-act="use" data-id="${m.id}">Use ${ic('arrowR',13)}</button></div></div></div></article>`}
 function fr(label,n,on,extra=''){return`<div class="fr ${on?'on':''}"><span class="cb">${on?ic('check',11,3):''}</span>${extra}${label}<span class="n">${n}</span></div>`}
-function navMain(active){return`<nav class="tn"><div class="logo"><span class="logo-mk"></span>Nsfwbox API</div>
+function navMain(active){return`<div class="util only-d"><span class="live">Live chat</span><i></i><span>Telegram: <b>Handle to be added</b></span><i></i><span>Email: <b>Address to be added</b></span></div><nav class="tn"><div class="logo"><span class="logo-mk"><svg width="13" height="16" viewBox="0 0 13 16" fill="#fff"><circle cx="6.5" cy="5.2" r="3.8"/><path d="M4.6 7.6h3.8l1.1 6.4H3.5z"/></svg></span>Nsfwbox <span class="pk">API</span></div>
 <div class="tn-links">${['Home','Create','Console','Models','API Pricing','Docs'].map(l=>`<a class="${l===active?'on':''}">${l}${l==='Models'?' <small>23</small>':''}</a>`).join('')}</div>
 <div class="tn-r"><button class="ib">${ic('search')}</button><button class="ib only-d">${ic('globe')}</button><button class="ib only-d">${ic('moon')}</button><button class="ib only-d">${ic('bell')}</button><button class="btn acc only-d">Sign in</button><button class="ib only-m">${ic('menu')}</button></div></nav>`}
 function sqInner(s){
-  const list=M.filter(m=>s.filter==='all'||m.type===s.filter);
+  const all=M.filter(m=>s.filter==='all'||m.type===s.filter);const list=s.mobile?all.slice(0,6):all;
   const c=t=>M.filter(m=>m.type===t).length;
   return`${navMain('Models')}<div class="wrap">
-  <div class="sq-hero"><div><h1>Model Square</h1><p><b>23 models</b> live · compare pricing and capabilities, then run any of them in Spicy Studio.</p></div></div>
+  <div class="sq-hero"><div><span class="kick"><i></i>Model Square</span><h1>Every model, <em>priced in the open.</em></h1><p><b>23 models</b> live for adult AI — video, image and template generation. Compare unit prices and typical task costs, then run any of them in Spicy Studio.</p></div>
+  <div class="htiles"><div class="htile"><span class="hic">${ic('layers',18)}</span><div><b>23 models live</b><span>Video, image &amp; template generation</span></div></div>
+  <div class="htile"><span class="hic">${ic('zap',18)}</span><div><b>Task billing</b><span>Pay per generation — no plan, no minimum</span></div></div>
+  <div class="htile"><span class="hic">${ic('shield',18)}</span><div><b>18+ only</b><span>Uncensored models with clear content rules</span></div></div></div></div>
   <div class="sq-search">${ic('search',20)}<span>Search by model, provider, endpoint or tag — e.g. Seedance, Wan</span><span class="kbd" style="flex:none">⌘K</span></div>
   <div class="sq-tabs">${[['all','All',23,'grid'],['video','Video',c('video'),'video'],['image','Image',c('image'),'image'],['template','Template',c('template'),'layers']].map(([k,l,n,i])=>`<button class="sq-tab ${s.filter===k?'on':''}" data-act="filter" data-v="${k}">${ic(i,16)} ${l} <small>${n}</small></button>`).join('')}
   <span class="req">${ic('plus',15)} Request a model</span></div>
@@ -694,16 +887,22 @@ function sqInner(s){
     </aside>
     <main>
       <div class="m-chips only-m"><button class="btn sm">${ic('filter',13)} Filters</button><span class="tg">Task billing</span><span class="tg">group · default</span><span class="tg">openai</span><span class="tg">Seedance</span><span class="tg">SpicyLab</span></div>
-      <div class="sq-toolbar"><h3>${list.length} <span>${s.filter==='all'?'models on this page':TYPE[s.filter].toLowerCase()+' models'}</span></h3>
+      <div class="sq-toolbar"><h3>${list.length}${s.mobile?' of '+all.length:''} <span>${s.filter==='all'?'models on this page':TYPE[s.filter].toLowerCase()+' models'}</span></h3>
         <div class="seg only-d"><button class="on" data-act="seg">Standard</button><button data-act="seg">Recharge</button></div>
         <div class="seg only-d"><button class="on" data-act="seg">/1M</button><button data-act="seg">/1K</button></div>
         <span class="sort">${ic('sparkles',14)} Recommended ${ic('chevUD',13)}</span>
         <div class="seg only-d"><button class="on" data-act="seg">${ic('grid',14)} Gallery</button><button data-act="seg">${ic('list',14)} Details</button></div></div>
       <div class="grid">${list.map(card).join('')}</div>
-      <div class="pager"><button class="keep">${ic('chevL',14)} <span class="only-d" style="display:inline">Previous</span></button><button class="on keep">1</button><button class="keep">2</button><button class="keep">Next ${ic('chevR',14)}</button></div>
+      ${s.mobile?`<div class="more"><button class="btn lg">Load ${all.length-6} more models ${ic('chevD',15)}</button></div>`:''}
+      <div class="pager ${s.mobile?'only-d':''}"><button class="keep">${ic('chevL',14)} <span class="only-d" style="display:inline">Previous</span></button><button class="on keep">1</button><button class="keep">2</button><button class="keep">Next ${ic('chevR',14)}</button></div>
     </main>
   </div></div>
-  <footer class="foot"><span>© 2026 Nsfwbox API · Powerful API management platform</span><span>Adults only · 18+</span></footer>`;
+  <footer class="ft"><div class="ft-in"><div class="ft-brand"><div class="logo"><span class="logo-mk"><svg width="13" height="16" viewBox="0 0 13 16" fill="#fff"><circle cx="6.5" cy="5.2" r="3.8"/><path d="M4.6 7.6h3.8l1.1 6.4H3.5z"/></svg></span>Nsfwbox <span class="pk">API</span></div><p>AI generation API for adult creators and apps. Uncensored models, task billing, clear content rules.</p><div>${ic('arrowUR',12)} Telegram: <b>Handle to be added</b></div><div>Email: <b>Address to be added</b></div></div>
+  <div><h6>Platform</h6><a>Model Square</a><a>Spicy Studio</a><a>Templates</a><a>API pricing</a></div>
+  <div><h6>Developers</h6><a>Documentation</a><a>API reference</a><a>Webhooks</a><a>Sandbox keys</a></div>
+  <div><h6>Company</h6><a>About</a><a>Pricing</a><a>Contact</a><a>Status</a></div>
+  <div><h6>Legal</h6><a>Acceptable use</a><a>Content policy</a><a>Terms</a><a>Privacy</a></div></div>
+  <div class="ft-bot"><span>© 2026 Nsfwbox API · All rights reserved.</span><span>Adults only · <b>18+</b></span></div></footer>`;
 }
 
 /* ---------- page: DETAIL DRAWER ---------- */
@@ -859,16 +1058,21 @@ function genInner(s){
   </section>`;
   else if(s.gtab==='api')main=`<div class="code" style="margin-top:24px"><div class="code-h"><button class="l on">cURL</button><button class="l">Python</button><button class="l">Node</button><button class="ib" data-act="copy" data-copy="${m.id}">${ic('copy',13)}</button></div><pre>${codeSample(m)}</pre></div><div style="height:60px"></div>`;
   else main=`<div class="placeholder">${s.gtab==='history'?'Your runs with this model will be listed here.':s.gtab==='readme'?`${m.name} — ${m.caps.join(' · ')}. Billed per task.`:'Community examples for this model will show here.'}</div><div style="height:60px"></div>`;
-  return`<nav class="tn"><div class="logo"><span class="logo-mk"></span>Nsfwbox API</div><span class="studio-pill only-d"><i></i>Spicy Studio</span>
+  return`<div class="util only-d"><span class="live">Live chat</span><i></i><span>Telegram: <b>Handle to be added</b></span><i></i><span>Email: <b>Address to be added</b></span></div><nav class="tn"><div class="logo"><span class="logo-mk"><svg width="13" height="16" viewBox="0 0 13 16" fill="#fff"><circle cx="6.5" cy="5.2" r="3.8"/><path d="M4.6 7.6h3.8l1.1 6.4H3.5z"/></svg></span>Nsfwbox <span class="pk">API</span></div><span class="studio-pill only-d"><i></i>Spicy Studio</span>
   <div class="tn-links">${['Models','Studio','Templates','API','Pricing'].map(l=>`<a class="${l==='Studio'?'on':''}" ${l==='Models'?'data-act="goto" data-v="s1"':''}>${l}</a>`).join('')}</div>
   <div class="tn-r"><span class="badge18 only-d">18+</span><button class="ib only-d">${ic('bell')}</button><span class="bal"><b>${fmt(s.balance)}</b><span>${ic('plus',15)}</span></span><span class="user"><i>A</i><span class="un">Alex Morgan</span>${ic('chevD',14)}</span></div></nav>
   <div class="wrap">
-   <div class="gn-head"><div><div class="crumb"><a data-act="goto" data-v="s1" style="cursor:pointer">Models</a> <span>/</span> ${m.vendor} <span>/</span> <b class="mono">${m.id}</b></div>
+   <div class="gn-head"><div><span class="kick"><i></i>Spicy Studio</span><div class="crumb"><a data-act="goto" data-v="s1" style="cursor:pointer">Models</a> <span>/</span> ${m.vendor} <span>/</span> <b class="mono">${m.id}</b></div>
     <div class="gn-title"><span class="av f-${m.fam}">${m.vendor[0]}</span><div><h1>${m.name} <span class="unc">Uncensored</span></h1><div class="row2"><span class="bill">Task billing</span><span class="tg">${ic(TICON[m.type],12)} ${m.caps[0]}</span><span class="tg r18">18+</span></div></div></div></div>
     <div class="gn-price"><div><div class="pr-top"><span class="from">From</span><b>${p.main}</b></div><div class="unit">${p.unit}</div></div><button class="btn ghost" data-act="details" data-id="${m.id}">${ic('info',14)} Model details</button></div></div>
    <div class="gn-tabs">${gtabs.map(([k,l])=>`<button class="${s.gtab===k?'on':''}" data-act="gtab" data-v="${k}">${l}</button>`).join('')}<span class="use-ai">${ic('plug',14)} Use in your AI</span></div>
    ${main}
-  </div>`;
+  </div><footer class="ft"><div class="ft-in"><div class="ft-brand"><div class="logo"><span class="logo-mk"><svg width="13" height="16" viewBox="0 0 13 16" fill="#fff"><circle cx="6.5" cy="5.2" r="3.8"/><path d="M4.6 7.6h3.8l1.1 6.4H3.5z"/></svg></span>Nsfwbox <span class="pk">API</span></div><p>AI generation API for adult creators and apps. Uncensored models, task billing, clear content rules.</p><div>${ic('arrowUR',12)} Telegram: <b>Handle to be added</b></div><div>Email: <b>Address to be added</b></div></div>
+  <div><h6>Platform</h6><a>Model Square</a><a>Spicy Studio</a><a>Templates</a><a>API pricing</a></div>
+  <div><h6>Developers</h6><a>Documentation</a><a>API reference</a><a>Webhooks</a><a>Sandbox keys</a></div>
+  <div><h6>Company</h6><a>About</a><a>Pricing</a><a>Contact</a><a>Status</a></div>
+  <div><h6>Legal</h6><a>Acceptable use</a><a>Content policy</a><a>Terms</a><a>Privacy</a></div></div>
+  <div class="ft-bot"><span>© 2026 Nsfwbox API · All rights reserved.</span><span>Adults only · <b>18+</b></span></div></footer>`;
 }
 
 /* ---------- state + rendering ---------- */
@@ -877,7 +1081,7 @@ const PAGES={square:sqInner,detail:drInner,gen:genInner};
 const apps=[...document.querySelectorAll('.app')];
 apps.forEach(a=>{
   const d=a.dataset;
-  a._s={filter:'all',model:d.model||'seedance-2.0-fast-nsfw',tab:d.tab||'overview',io:d.io||'in',gtab:'playground',tplCat:'all',balance:4.2,prompt:'',safety:false};
+  a._s={mobile:!!d.mobile,filter:'all',model:d.model||'seedance-2.0-fast-nsfw',tab:d.tab||'overview',io:d.io||'in',gtab:'playground',tplCat:'all',balance:4.2,prompt:'',safety:false};
   defaults(a._s);
   if(d.done){a._s.run='done';a._s.keepDone=true;a._s.prompt='An adult woman laughing on a rooftop bar at 2 a.m., silver slip dress, rain on the glass railing, city lights melting into bokeh.'}
   render(a);
